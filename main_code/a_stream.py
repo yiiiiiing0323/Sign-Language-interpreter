@@ -7,6 +7,7 @@ from collections import defaultdict
 import time
 
 from core.feature_registry import FEATURE_REGISTRY
+from core.facial_expression import FacialExpressionTracker
 
 # ----------------------------------------------------------------
 # 工具函式：計算距離與角度
@@ -140,6 +141,8 @@ class AStreamFeatureExtractor:
         # MediaPipe 的臉部與姿態點位 index
         self.FACE_IDS = [33, 133, 362, 263, 1, 61, 291, 199]  # ⭐ 8 個臉部關鍵點
         self.POSE_IDS = [0, 7, 8, 11, 12, 13, 14, 15, 16, 23]  # ⭐ 10 個姿態關鍵點
+        # 表情獨立於 218 維 LSTM tensor，避免改動既有模型契約。
+        self.expression_tracker = FacialExpressionTracker()
 
     def reset_motion_history(self):
         """Clear temporal features when hand or pose tracking is interrupted."""
@@ -522,12 +525,42 @@ class AStreamFeatureExtractor:
             'is_open_pinch_BOTH_HANDS': False,
             'detect_nodding_FACE': False,
             'is_smiling_FACE': False,
+            'is_happy_FACE': False,
+            'is_angry_FACE': False,
+            'face_detected_FACE': False,
+            'expression_state_FACE': 'unknown',
+            'expression_confidence_FACE': 0.0,
+            'expression_stable_frames_FACE': 0,
+            'face_smile_score_FACE': 0.0,
+            'face_angry_score_FACE': 0.0,
+            'face_mouth_width_ratio_FACE': 0.0,
+            'face_mouth_open_ratio_FACE': 0.0,
+            'face_mouth_corner_lift_FACE': 0.0,
+            'face_brow_inner_distance_ratio_FACE': 0.0,
+            'face_brow_eye_gap_ratio_FACE': 0.0,
             'is_K_shape_LEFT_HAND': False,
             'is_double_hook_LEFT_HAND': False,
             'is_moving_fast_LEFT': False,
             'is_moving_fast_RIGHT': False,
         }
         current_features = FEATURE_REGISTRY.create_feature_dict(current_features)
+
+        # Face Mesh can be valid even when pose/hands are temporarily absent.
+        # Evaluate it before the pose early return so expression metadata does
+        # not depend on a detected right hand.
+        face_lms = None
+        face_width = 1.0
+        if face_results and face_results.multi_face_landmarks:
+            face_lms = face_results.multi_face_landmarks[0].landmark
+            face_width = calculate_dist_2d(face_lms[234], face_lms[454]) + 1e-6
+        expression_snapshot = self.expression_tracker.update(face_results)
+        current_features.update(self.expression_tracker.as_rule_features())
+        current_features['face_smile_score_FACE'] = round(
+            expression_snapshot.get('scores', {}).get('happy', 0.0), 3
+        )
+        current_features['face_angry_score_FACE'] = round(
+            expression_snapshot.get('scores', {}).get('angry', 0.0), 3
+        )
 
         if not pose_results or not pose_results.pose_landmarks:
             self.reset_motion_history()
@@ -567,12 +600,6 @@ class AStreamFeatureExtractor:
         # 🟢 新增：臉頰與太陽穴近似點
         cheek_r = Point2D((nose.x + right_ear.x)/2, (nose.y + right_ear.y)/2)
         cheek_l = Point2D((nose.x + left_ear.x)/2, (nose.y + left_ear.y)/2)
-        face_lms = None
-        face_width = 1.0
-        if face_results and face_results.multi_face_landmarks:
-            face_lms = face_results.multi_face_landmarks[0].landmark
-            face_width = calculate_dist_2d(face_lms[234], face_lms[454]) + 1e-6
-
         # 🌟 新增：針對新詞彙設定身體部位參考點
         forehead_point = Point2D(nose.x, nose.y - 0.08)
         left_chest_point = Point2D((shoulder_l.x * 2 + chest_point.x)/3, chest_point.y)

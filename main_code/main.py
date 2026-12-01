@@ -198,6 +198,16 @@ class TranslationWorker:
         # 保留辨識批次的原始/正規化 Gloss，供第二階段比對與失敗備援。
         self.last_camera_gloss_sequence = []
         self.last_camera_raw_gloss_sequence = []
+        self.last_camera_expression = {
+            "version": "facial-expression-v1",
+            "state": "unknown",
+            "confidence": 0.0,
+            "face_detected": False,
+            "stable_frames": 0,
+            "scores": {"happy": 0.0, "angry": 0.0},
+        }
+        self._expression_history = deque(maxlen=90)
+        self._expression_missing_frames = 0
         self.last_stage1_sentence = ""
         self.last_stage2_result = None
         self.playback_gloss_sequence = []
@@ -219,11 +229,111 @@ class TranslationWorker:
         6. 混淆詞：方括號/斜線（如 [A/B/C]）表示同一個辨識位置的候選，不代表每組都一定要保留。先以整句語意、語法與常識一起判斷；可以從每組選一個，也可以丟棄整組候選。若某組的所有選項都會讓句子出現無關、矛盾或不合邏輯的資訊，就把該組視為辨識雜訊並刪除。優先輸出較短但完整、自然的句子，不要為了使用所有候選而硬湊日期、數字、地點或身分關係。絕對不保留括號與斜線（例：["你好","[先生/謝謝]"] -> 你好，先生。["[捷運/火車]","搭","我","學校","去"] -> 我搭捷運去學校。["[我/星期六]","[是/四]","[聾/聾人]"] -> 我是聾人。）
         7. 全句一致性：完成初稿後，重新檢查每個詞是否真的支持同一個意思。若加入候選詞會使句子變成荒謬或互相衝突的敘述，刪除該詞或整個候選組；不要把孤立的星期、日期或數字自動當成時間資訊。候選辨識不確定時，以語意明確且通順的短句優先。
         8. 邊界條件：語意極不完整時仍輸出最自然的短句，不要拒答，也不要腦補不存在的背景資訊。
+        9. 表情線索：輸入可能包含 Face Mesh 推估的 happy、angry 或 neutral。表情只是輔助語氣與強度的線索，不是額外的手語詞彙。只有在 confidence 足夠且 stable_frames 足夠時才調整語氣；不要因表情自行新增事件、人物或內容。若 state 是 unknown，忽略表情線索。
 
         【輸出格式】
         只能回傳 JSON 物件，格式為 {"sentence": "翻譯後的繁體中文句子"}。
         sentence 欄位只放翻譯後的句子與必要標點，絕對不包含解釋、分析、原始 Gloss 或引言。
         """
+
+    @staticmethod
+    def _normalise_expression_context(expression_context=None):
+        """Keep the LLM context small, stable, and JSON serialisable."""
+        context = expression_context if isinstance(expression_context, dict) else {}
+        scores = context.get("scores") if isinstance(context.get("scores"), dict) else {}
+
+        def safe_float(value, default=0.0):
+            try:
+                return float(value)
+            except (TypeError, ValueError):
+                return default
+
+        state = str(context.get("state", "unknown")).strip().lower()
+        if state not in {"happy", "angry", "neutral", "unknown"}:
+            state = "unknown"
+        confidence = max(0.0, min(1.0, safe_float(context.get("confidence", 0.0))))
+        try:
+            stable_frames = max(0, int(context.get("stable_frames", 0)))
+        except (TypeError, ValueError):
+            stable_frames = 0
+        return {
+            "version": str(context.get("version", "facial-expression-v1")),
+            "state": state,
+            "confidence": round(confidence, 3),
+            "face_detected": bool(context.get("face_detected", False)),
+            "stable_frames": stable_frames,
+            "scores": {
+                "happy": round(max(0.0, min(1.0, safe_float(scores.get("happy", 0.0)))), 3),
+                "angry": round(max(0.0, min(1.0, safe_float(scores.get("angry", 0.0)))), 3),
+            },
+        }
+
+    def update_expression(self, feature_values, active=True):
+        """Record the current stable face state without changing word logic."""
+        if not isinstance(feature_values, dict):
+            return
+        # Do not let a user's idle facial expression become the context for a
+        # later sign. Once a Gloss batch exists, keep collecting through the
+        # no-hands grace period so the final expression is still available.
+        if not active and not self.word_buffer:
+            self._expression_history.clear()
+            self._expression_missing_frames = 0
+            return
+        if not feature_values.get("face_detected_FACE", False):
+            self._expression_missing_frames += 1
+            if self._expression_missing_frames >= 5:
+                self._expression_history.clear()
+            return
+        self._expression_missing_frames = 0
+        context = self._normalise_expression_context({
+            "state": feature_values.get("expression_state_FACE", "unknown"),
+            "confidence": feature_values.get("expression_confidence_FACE", 0.0),
+            "face_detected": True,
+            "stable_frames": feature_values.get("expression_stable_frames_FACE", 0),
+            "scores": {
+                "happy": feature_values.get("face_smile_score_FACE", 0.0),
+                "angry": feature_values.get("face_angry_score_FACE", 0.0),
+            },
+        })
+        self._expression_history.append(context)
+
+    def _summarise_expression_history(self):
+        """Choose the dominant expression for one Gloss translation batch."""
+        if not self._expression_history:
+            return self._normalise_expression_context()
+
+        counts = {state: 0 for state in ("happy", "angry", "neutral")}
+        for context in self._expression_history:
+            state = context["state"]
+            if state in counts:
+                counts[state] += 1
+        if not any(counts.values()):
+            return self._normalise_expression_context()
+        state = max(counts, key=counts.get)
+        selected = [item for item in self._expression_history if item["state"] == state]
+        total = max(1, len(selected))
+        confidence = sum(item["confidence"] for item in selected) / total
+        scores = {
+            name: sum(item["scores"].get(name, 0.0) for item in selected) / total
+            for name in ("happy", "angry")
+        }
+        return self._normalise_expression_context({
+            "version": "facial-expression-v1",
+            "state": state,
+            "confidence": confidence,
+            "face_detected": True,
+            "stable_frames": max(item["stable_frames"] for item in selected),
+            "scores": scores,
+        })
+
+    @staticmethod
+    def _build_llm_input(words_to_translate, expression_context):
+        context = TranslationWorker._normalise_expression_context(expression_context)
+        expression_json = json.dumps(context, ensure_ascii=False, separators=(",", ":"))
+        return (
+            f"請翻譯以下手語單字：{words_to_translate}\n"
+            f"輔助表情線索（不可視為額外手語詞彙）：{expression_json}"
+        )
 
     def add_word(self, word, raw_word=None):
         if word is None:
@@ -400,9 +510,16 @@ class TranslationWorker:
         with self._stage2_lock:
             return list(self.playback_gloss_sequence)
 
-    def _call_llm(self, words_to_translate, original_gloss_sequence=None):
+    def _call_llm(
+        self,
+        words_to_translate,
+        original_gloss_sequence=None,
+        expression_context=None,
+    ):
         self.is_translating = True
         original_gloss_sequence = list(original_gloss_sequence or words_to_translate or [])
+        expression_context = self._normalise_expression_context(expression_context)
+        self.last_camera_expression = expression_context
 
         def finish_translation(sentence, provider, model):
             self.final_sentence = sentence
@@ -415,6 +532,7 @@ class TranslationWorker:
                 "model": model,
                 "gloss_sequence": list(words_to_translate),
                 "raw_gloss_sequence": list(original_gloss_sequence),
+                "expression": expression_context,
                 "sentence": sentence,
             })
             print(f"[LLM] 翻譯成功 🎉 (provider: {provider}, model: {model}): {sentence}")
@@ -445,6 +563,7 @@ class TranslationWorker:
                     "source": "camera_test_mode",
                     "gloss_sequence": list(words_to_translate),
                     "raw_gloss_sequence": list(original_gloss_sequence),
+                    "expression": expression_context,
                     "sentence": self.final_sentence,
                 })
                 self._start_stage2(
@@ -455,12 +574,13 @@ class TranslationWorker:
             else:
                 print(f"[LLM] 發送雲端請求: {words_to_translate}...")
                 fallback_models = load_models()
+                llm_input = self._build_llm_input(words_to_translate, expression_context)
                 payload = {
                     "systemInstruction": {
                         "parts": [{"text": self.system_instruction}]
                     },
                     "contents": [
-                        {"parts": [{"text": f"請翻譯以下手語單字：{words_to_translate}"}]}
+                        {"parts": [{"text": llm_input}]}
                     ],
                     "generationConfig": {
                         "temperature": 0.2,
@@ -499,7 +619,7 @@ class TranslationWorker:
                                     api_key=provider_api_key,
                                     model=current_model,
                                     instructions=self.system_instruction,
-                                    input_text=f"請翻譯以下手語單字：{words_to_translate}",
+                                    input_text=llm_input,
                                     schema_name="sign_language_translation",
                                     schema={
                                         "type": "object",
@@ -536,7 +656,7 @@ class TranslationWorker:
                                     api_key=provider_api_key,
                                     model=current_model,
                                     instructions=self.system_instruction,
-                                    input_text=f"請翻譯以下手語單字：{words_to_translate}",
+                                    input_text=llm_input,
                                     schema_name="sign_language_translation",
                                     schema={
                                         "type": "object",
@@ -660,17 +780,21 @@ class TranslationWorker:
                         self.word_buffer = list(merged_words)
                         print(f"[翻譯雷達] 合併混淆候選: {self.word_buffer}")
                 original_gloss_sequence = list(self.raw_word_buffer or self.word_buffer)
+                expression_context = self._summarise_expression_history()
                 self.last_camera_gloss_sequence = list(words_to_translate)
                 self.last_camera_raw_gloss_sequence = list(original_gloss_sequence)
+                self.last_camera_expression = expression_context
                 self._append_history("camera_gloss_batch", {
                     "gloss_sequence": words_to_translate,
                     "raw_gloss_sequence": original_gloss_sequence,
+                    "expression": expression_context,
                 })
                 self.word_buffer.clear()
                 self.raw_word_buffer.clear()
+                self._expression_history.clear()
                 threading.Thread(
                     target=self._call_llm,
-                    args=(words_to_translate, original_gloss_sequence),
+                    args=(words_to_translate, original_gloss_sequence, expression_context),
                     daemon=True,
                 ).start()
 
@@ -821,7 +945,12 @@ def main():
     hands = mp_hands.Hands(max_num_hands=2, 
                            min_detection_confidence=0.5,   
                            min_tracking_confidence=0.5)
-    face_mesh = mp_face_mesh.FaceMesh(refine_landmarks=True)  # ⭐ 新增
+    face_mesh = mp_face_mesh.FaceMesh(
+        max_num_faces=1,
+        refine_landmarks=True,
+        min_detection_confidence=0.5,
+        min_tracking_confidence=0.5,
+    )  # ⭐ 新增
     logger.info("MediaPipe 視覺引擎初始化完成")
     
     # 支援通用 LLM_USE_REAL_API，也保留舊 GEMINI_USE_REAL_API 設定名稱。
@@ -955,6 +1084,9 @@ def main():
                 img_w, 
                 img_h
             )
+            # 表情只作為本次 Gloss 批次的輔助 metadata，不改動既有
+            # A/B 流、融合器或 218 維 LSTM 輸入。
+            translator.update_expression(current_features, active=hands_present)
 
             if frame_count % 30 == 0: 
                 active_features = {k: v for k, v in current_features.items() if (isinstance(v, bool)) or (isinstance(v, float) and v < 90)}
@@ -1079,10 +1211,12 @@ def main():
                 fps = (frame_count - last_perf_frame_count) / elapsed
                 frame_ms = (time.perf_counter() - frame_start_time) * 1000
                 perf_logger.info(
-                    "fps=%.2f frame_ms=%.2f hands=%s ai=%s logic=%s final=%s confidence=%.3f b_candidates=%s b_suppressed=%s",
+                    "fps=%.2f frame_ms=%.2f hands=%s expression=%s expression_confidence=%.3f ai=%s logic=%s final=%s confidence=%.3f b_candidates=%s b_suppressed=%s",
                     fps,
                     frame_ms,
                     hands_present,
+                    current_features.get('expression_state_FACE', 'unknown'),
+                    float(current_features.get('expression_confidence_FACE', 0.0) or 0.0),
                     ai_result,
                     logic_result,
                     final_word,
@@ -1105,6 +1239,18 @@ def main():
             elif current_features.get('is_fist_HAND'): hand_status = "FIST"
 
             cv2.putText(frame, f"State: {hand_status}", (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.7, (0, 255, 255), 2)
+
+            expression_state = current_features.get('expression_state_FACE', 'unknown')
+            expression_confidence = float(current_features.get('expression_confidence_FACE', 0.0) or 0.0)
+            cv2.putText(
+                frame,
+                f"Expression: {expression_state} {expression_confidence:.2f}",
+                (10, 90),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.6,
+                (255, 180, 0),
+                2,
+            )
             
             # ⭐ 新增：顯示融合來源
             if source:
