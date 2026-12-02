@@ -185,6 +185,11 @@ class TranslationWorker:
         # word_buffer 本身維持乾淨（顯示、送 Gemini 用），不受這個影響。
         self.raw_word_buffer = []
         self.final_sentence = ""
+        # 第一階段可提供 UI 選擇的自然中文候選句。最多保留兩句；
+        # final_sentence 維持第一候選，讓既有畫面與流程相容。
+        self.sentence_candidates = []
+        self.selected_sentence_index = None
+        self._sentence_candidates_lock = threading.Lock()
         self.is_translating = False
         self.last_word_time = time.time()
         self.last_added_word = ""  
@@ -226,14 +231,16 @@ class TranslationWorker:
         3. 問候語與疑問句：轉換成道地口語（例：["早上","平安","好"] -> 早安，你好。["你","吃飯","已經"] -> 你吃過飯了嗎？）
         4. 語氣與否定：正確處理強調詞與否定語序（例：["爸爸","生氣","很"] -> 爸爸很生氣。["我","不是"] -> 不是我。）
         5. 人稱與狀態句：補上必要的「是」等動詞（例：["我們","學生"] -> 我們是學生。）
-        6. 混淆詞：方括號/斜線（如 [A/B/C]）表示同一個辨識位置的候選，不代表每組都一定要保留。先以整句語意、語法與常識一起判斷；可以從每組選一個，也可以丟棄整組候選。若某組的所有選項都會讓句子出現無關、矛盾或不合邏輯的資訊，就把該組視為辨識雜訊並刪除。優先輸出較短但完整、自然的句子，不要為了使用所有候選而硬湊日期、數字、地點或身分關係。絕對不保留括號與斜線（例：["你好","[先生/謝謝]"] -> 你好，先生。["[捷運/火車]","搭","我","學校","去"] -> 我搭捷運去學校。["[我/星期六]","[是/四]","[聾/聾人]"] -> 我是聾人。）
-        7. 全句一致性：完成初稿後，重新檢查每個詞是否真的支持同一個意思。若加入候選詞會使句子變成荒謬或互相衝突的敘述，刪除該詞或整個候選組；不要把孤立的星期、日期或數字自動當成時間資訊。候選辨識不確定時，以語意明確且通順的短句優先。
+        6. 混淆詞：方括號/斜線（如 [A/B/C]）表示同一個辨識位置的候選。先以整句語意、語法與常識從每組挑選最合理的一個；只在該組所有選項都與整句衝突、重複或明顯是雜訊時才丟棄整組。若候選可以組成另一個合理子句，不可因前半句已完整就刪除後半句。絕對不保留括號與斜線（例：["你好","[先生/謝謝]"] -> 你好，先生。["[捷運/火車]","搭","我","學校","去"] -> 我搭捷運去學校。["[我/星期六]","[是/四]","[聾/聾人]"] -> 我是聾人。）
+        7. 全句一致性：完成初稿後，重新檢查每個詞是否真的支持同一個意思。保留所有能形成同一事件或相鄰事件的語意；輸入若包含兩個合理子句，輸出要保留兩個子句，不要只選較短的前半句。若候選仍造成兩種不同但都合理的句意，分別放入 sentences 的兩個候選句；不要為了產生第二句而新增不存在的實質內容。
+        7a. 若輸入含有多個 [候選/候選]，且至少有兩種完整、合理的解讀，務必輸出兩個不同的 sentences，讓 UI 後續提供選擇；第二句只能改變候選解讀，不可任意補入未辨識的實質詞。
         8. 邊界條件：語意極不完整時仍輸出最自然的短句，不要拒答，也不要腦補不存在的背景資訊。
         9. 表情線索：輸入可能包含 Face Mesh 推估的 happy、angry 或 neutral。表情只是輔助語氣與強度的線索，不是額外的手語詞彙。只有在 confidence 足夠且 stable_frames 足夠時才調整語氣；不要因表情自行新增事件、人物或內容。若 state 是 unknown，忽略表情線索。
 
         【輸出格式】
-        只能回傳 JSON 物件，格式為 {"sentence": "翻譯後的繁體中文句子"}。
-        sentence 欄位只放翻譯後的句子與必要標點，絕對不包含解釋、分析、原始 Gloss 或引言。
+        只能回傳 JSON 物件，格式為 {"sentences": ["候選句一", "候選句二"]}。
+        當候選詞可能造成不同句意時，請提供最多兩個真正不同的候選句，並保留能形成另一個完整子句的詞；不可因前半句已完整就刪除後半句。只有一種合理解讀時可只回傳一個句子，不要複製同一句湊數，也不要為了產生第二句而新增不存在的人物、事件、地點、時間或詞彙。
+        每個 sentences 元素只放自然中文句子與必要標點，絕對不包含解釋、分析、原始 Gloss、候選括號或引言。
         """
 
     @staticmethod
@@ -335,6 +342,22 @@ class TranslationWorker:
             f"輔助表情線索（不可視為額外手語詞彙）：{expression_json}"
         )
 
+    @staticmethod
+    def _normalise_sentence_candidates(raw_candidates):
+        """Normalize a provider response to at most two distinct sentences."""
+        if isinstance(raw_candidates, str):
+            raw_candidates = [raw_candidates]
+        if not isinstance(raw_candidates, (list, tuple)):
+            return []
+        candidates = []
+        for raw in raw_candidates:
+            sentence = str(raw or "").strip()
+            if sentence and sentence not in candidates:
+                candidates.append(sentence)
+            if len(candidates) >= 2:
+                break
+        return candidates
+
     def add_word(self, word, raw_word=None):
         if word is None:
             return
@@ -347,6 +370,9 @@ class TranslationWorker:
             self.last_added_word = clean_word
             self.last_word_time = time.time()
             self.final_sentence = ""
+            with self._sentence_candidates_lock:
+                self.sentence_candidates = []
+                self.selected_sentence_index = None
             self._append_history("camera_gloss", {
                 "gloss": clean_word,
                 "raw_gloss": str(raw_word).strip() if raw_word else clean_word,
@@ -367,6 +393,9 @@ class TranslationWorker:
         self.last_added_word = clean_word
         self.last_word_time = now if now is not None else time.time()
         self.final_sentence = ""
+        with self._sentence_candidates_lock:
+            self.sentence_candidates = []
+            self.selected_sentence_index = None
 
     def _append_history(self, event, data):
         if self.history_writer is None:
@@ -506,6 +535,45 @@ class TranslationWorker:
         """Public entry point for future text and speech-to-text UI inputs."""
         return self._start_stage2(sentence, source=source, fallback_gloss_sequence=[])
 
+    def get_sentence_candidates(self):
+        """Return the current first-stage sentence options for a future UI."""
+        with self._sentence_candidates_lock:
+            return list(self.sentence_candidates)
+
+    def select_sentence_candidate(self, index):
+        """Select a first-stage sentence and send it through Stage 2.
+
+        The current flow still starts Stage 2 with candidate 0 for backward
+        compatibility. A future button can call this method with index 0 or 1;
+        the Stage 2 job id then makes the newest selection authoritative.
+        """
+        try:
+            candidate_index = int(index)
+        except (TypeError, ValueError):
+            raise ValueError("候選句索引必須是 0 或 1")
+
+        with self._sentence_candidates_lock:
+            if candidate_index < 0 or candidate_index >= len(self.sentence_candidates):
+                raise IndexError("候選句索引超出範圍")
+            sentence = self.sentence_candidates[candidate_index]
+            self.selected_sentence_index = candidate_index
+
+        self.final_sentence = sentence
+        self.last_stage1_sentence = sentence
+        fallback = list(self.last_camera_gloss_sequence)
+        self._append_history("stage1_candidate_selected", {
+            "candidate_index": candidate_index,
+            "sentence": sentence,
+            "sentence_candidates": self.get_sentence_candidates(),
+        })
+        print(f"[LLM] 已選擇候選句 {candidate_index + 1}: {sentence}")
+        self._start_stage2(
+            sentence,
+            source="camera_stage1_candidate",
+            fallback_gloss_sequence=fallback,
+        )
+        return sentence
+
     def get_playback_gloss_sequence(self):
         with self._stage2_lock:
             return list(self.playback_gloss_sequence)
@@ -517,11 +585,21 @@ class TranslationWorker:
         expression_context=None,
     ):
         self.is_translating = True
+        with self._sentence_candidates_lock:
+            self.sentence_candidates = []
+            self.selected_sentence_index = None
         original_gloss_sequence = list(original_gloss_sequence or words_to_translate or [])
         expression_context = self._normalise_expression_context(expression_context)
         self.last_camera_expression = expression_context
 
-        def finish_translation(sentence, provider, model):
+        def finish_translation(sentences, provider, model):
+            candidates = self._normalise_sentence_candidates(sentences)
+            if not candidates:
+                raise ValueError("LLM 沒有產生有效的候選句")
+            with self._sentence_candidates_lock:
+                self.sentence_candidates = list(candidates)
+                self.selected_sentence_index = 0
+            sentence = candidates[0]
             self.final_sentence = sentence
             self.last_camera_gloss_sequence = list(words_to_translate)
             self.last_camera_raw_gloss_sequence = list(original_gloss_sequence)
@@ -534,8 +612,11 @@ class TranslationWorker:
                 "raw_gloss_sequence": list(original_gloss_sequence),
                 "expression": expression_context,
                 "sentence": sentence,
+                "sentence_candidates": list(candidates),
             })
             print(f"[LLM] 翻譯成功 🎉 (provider: {provider}, model: {model}): {sentence}")
+            if len(candidates) > 1:
+                print(f"[LLM] 可供 UI 選擇的候選句: 1) {candidates[0]}  2) {candidates[1]}")
             self._start_stage2(
                 sentence,
                 source="camera_stage1",
@@ -556,6 +637,9 @@ class TranslationWorker:
             if not self.use_real_api:
                 time.sleep(1) 
                 self.final_sentence = f"[測試翻譯] {' '.join(words_to_translate)}"
+                with self._sentence_candidates_lock:
+                    self.sentence_candidates = [self.final_sentence]
+                    self.selected_sentence_index = 0
                 self.last_camera_gloss_sequence = list(words_to_translate)
                 self.last_camera_raw_gloss_sequence = list(original_gloss_sequence)
                 self.last_stage1_sentence = self.final_sentence
@@ -565,6 +649,7 @@ class TranslationWorker:
                     "raw_gloss_sequence": list(original_gloss_sequence),
                     "expression": expression_context,
                     "sentence": self.final_sentence,
+                    "sentence_candidates": [self.final_sentence],
                 })
                 self._start_stage2(
                     self.final_sentence,
@@ -589,9 +674,13 @@ class TranslationWorker:
                         "responseSchema": {
                             "type": "OBJECT",
                             "properties": {
-                                "sentence": {"type": "STRING"}
+                                "sentences": {
+                                    "type": "ARRAY",
+                                    "items": {"type": "STRING"},
+                                    "maxItems": 2,
+                                }
                             },
-                            "required": ["sentence"]
+                            "required": ["sentences"]
                         }
                     }
                 }
@@ -623,17 +712,19 @@ class TranslationWorker:
                                     schema_name="sign_language_translation",
                                     schema={
                                         "type": "object",
-                                        "properties": {"sentence": {"type": "string"}},
-                                        "required": ["sentence"],
+                                        "properties": {"sentences": {"type": "array", "items": {"type": "string"}, "maxItems": 2}},
+                                        "required": ["sentences"],
                                         "additionalProperties": False,
                                     },
                                     timeout=min(CGU_REQUEST_TIMEOUT, remaining_time),
                                     max_output_tokens=200,
                                 )
-                                sentence = str(result.get("sentence", "")).strip()
-                                if not sentence:
-                                    raise CGUGatewayError("CGU Gateway 回傳的句子是空白")
-                                finish_translation(sentence, provider, current_model)
+                                sentences = self._normalise_sentence_candidates(result.get("sentences"))
+                                if not sentences:
+                                    sentences = self._normalise_sentence_candidates(result.get("sentence"))
+                                if not sentences:
+                                    raise CGUGatewayError("CGU Gateway 回傳的候選句是空白")
+                                finish_translation(sentences, provider, current_model)
                                 return
                             except CGUGatewayError as exc:
                                 last_error = str(exc)
@@ -660,17 +751,19 @@ class TranslationWorker:
                                     schema_name="sign_language_translation",
                                     schema={
                                         "type": "object",
-                                        "properties": {"sentence": {"type": "string"}},
-                                        "required": ["sentence"],
+                                        "properties": {"sentences": {"type": "array", "items": {"type": "string"}, "maxItems": 2}},
+                                        "required": ["sentences"],
                                         "additionalProperties": False,
                                     },
                                     timeout=min(CGU_REQUEST_TIMEOUT, remaining_time),
                                     max_output_tokens=200,
                                 )
-                                sentence = str(result.get("sentence", "")).strip()
-                                if not sentence:
-                                    raise CGUGatewayError("Gemma Gateway 回傳的句子是空白")
-                                finish_translation(sentence, provider, current_model)
+                                sentences = self._normalise_sentence_candidates(result.get("sentences"))
+                                if not sentences:
+                                    sentences = self._normalise_sentence_candidates(result.get("sentence"))
+                                if not sentences:
+                                    raise CGUGatewayError("Gemma Gateway 回傳的候選句是空白")
+                                finish_translation(sentences, provider, current_model)
                                 return
                             except CGUGatewayError as exc:
                                 last_error = str(exc)
@@ -719,13 +812,15 @@ class TranslationWorker:
                                     raw_text = data["candidates"][0]["content"]["parts"][0]["text"].strip()
                                     try:
                                         parsed = json.loads(raw_text)
-                                        sentence = str(parsed.get("sentence", "")).strip()
+                                        sentences = self._normalise_sentence_candidates(parsed.get("sentences"))
+                                        if not sentences:
+                                            sentences = self._normalise_sentence_candidates(parsed.get("sentence"))
                                     except (json.JSONDecodeError, AttributeError):
-                                        sentence = raw_text
-                                    if not sentence:
-                                        last_error = f"{provider} {current_model}: 空白回應"
+                                        sentences = self._normalise_sentence_candidates(raw_text)
+                                    if not sentences:
+                                        last_error = f"{provider} {current_model}: 空白候選句回應"
                                         break
-                                    finish_translation(sentence, provider, current_model)
+                                    finish_translation(sentences, provider, current_model)
                                     return
                                 except requests.exceptions.Timeout:
                                     last_error = f"{provider} {current_model}: timeout"
