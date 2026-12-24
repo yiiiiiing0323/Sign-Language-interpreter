@@ -4,8 +4,8 @@ import json
 import os
 
 def process_video_safe():
-    video_path = r"C:\Users\Peggy\Desktop\Data\經過、過、越過、穿越\經過、過、越過、穿越.mp4"
-    output_json = r"C:\Users\Peggy\Desktop\Data\經過、過、越過、穿越\經過、過、越過、穿越_data.json" # ✨ 換一個全新檔名，避開任何檔案衝突！
+    video_path = r"影片mp4檔路徑"
+    output_json = r"產生的json檔的路徑" # ✨ 換一個全新檔名，避開任何檔案衝突！
     
     print("🚀 1. 開始讀取影片...")
     if not os.path.exists(video_path):
