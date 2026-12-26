@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Workspace Pro - 語手同行</title>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="translate.css?v=20261203-candidates2">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body class="meet-page">
+
+    <header class="top-nav">
+        <div class="nav-left">
+            <span id="currentDateTime">2026/09/19 01:32:00</span>
+        </div>
+        <div class="nav-right">
+            <div class="settings-dropdown-wrapper">
+                <button class="nav-btn primary" id="settingsBtn">
+                    <i data-lucide="sliders-horizontal"></i>
+                    <span>快速偏好</span>
+                </button>
+                <div class="settings-quick-menu" id="quickSettingsMenu">
+                    <div class="quick-menu-header">
+                        <span>偏好設定</span>
+                        <button class="menu-close-x" id="closeQuickSettingsBtn">✕</button>
+                    </div>
+                    <div class="quick-menu-item">
+                        <label>虛擬人角色</label>
+                        <select id="avatarSelect" class="quick-select">
+                            <option value="model.glb">標準學院風女性</option>
+                            <option value="model_casual.glb" disabled>休閒風格 (即將推出)</option>
+                        </select>
+                    </div>
+                    <div class="quick-menu-item">
+                        <label>字幕字體大小</label>
+                        <div class="font-size-btns">
+                            <button class="font-btn" data-size="sm">小</button>
+                            <button class="font-btn active" data-size="md">標準</button>
+                            <button class="font-btn" data-size="lg">大</button>
+                        </div>
+                    </div>
+                    <div class="quick-menu-item switch-row">
+                        <div class="switch-text-group">
+                            <label for="enterToSendSetting">Enter 鍵直接送出</label>
+                            <span class="setting-hint" id="enterSettingHint">開啟：Enter 送出 / 關閉：Shift+Enter 送出</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="enterToSendSetting" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                    <div class="quick-menu-item">
+                        <label>鏡頭自訂背景</label>
+                        <div class="bg-upload-ctrl-row">
+                            <label for="camBgUploadInput" class="btn-quick-upload" title="上傳本機圖片作為背景">
+                                <i data-lucide="image"></i>
+                                <span>上傳背景圖</span>
+                            </label>
+                            <button type="button" id="resetCamBgBtn" class="btn-quick-reset" title="恢復預設背景">重設</button>
+                            <input type="file" id="camBgUploadInput" accept="image/png, image/jpeg, image/webp" hidden>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="nav-btn danger-outline" id="exitBtn">
+                <i data-lucide="log-out"></i>
+                <span>退出工作站</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="meeting-container" id="meetingContainer">
+        <!-- 主舞台工作區 -->
+        <section class="main-stage-tile" id="mainStage">
+            <div class="panel-header" id="panelHeader">
+                <!-- 左側視圖標籤 (主畫面) -->
+                <div class="panel-header-col left-col">
+                    <span class="panel-badge badge-stage" id="stageBadge">
+                        <i data-lucide="bot" id="stageBadgeIcon"></i> 
+                        <span id="stageBadgeText" class="truncate-text">臺灣手語虛擬人 (主畫面)</span>
+                    </span>
+                    
+                    <div class="info-tooltip-wrapper">
+                        <button class="info-tooltip-trigger" aria-label="操作說明提示" tabindex="0">
+                            <i data-lucide="info"></i>
+                        </button>
+                        <div class="info-tooltip-content" role="tooltip">
+                            <div class="tooltip-arrow"></div>
+                            <div class="tooltip-title">視圖操作指引</div>
+                            <p id="stageHintText">雙擊子畫面切換主副視圖；使用右側按鈕可在「左右並排」與「浮動子母畫面」間切換。</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右側視圖標籤 (並排時在此完整顯示並行標籤) -->
+                <div class="panel-header-col right-col hidden" id="splitRightHeader">
+                    <span class="panel-badge badge-cam" id="splitRightBadge">
+                        <i data-lucide="camera"></i> 
+                        <span class="truncate-text">鏡頭畫面</span>
+                    </span>
+
+                    <div class="header-split-actions" id="headerSplitActions">
+                        <button class="header-action-btn" id="headerSplitToggleBtn" title="切換回子母畫面">
+                            <i data-lucide="picture-in-picture-2"></i>
+                        </button>
+                        <button class="header-action-btn" id="headerSwapBtn" title="對調左右畫面">
+                            <i data-lucide="arrow-left-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 展開按鈕 -->
+                <button id="expandChat" class="expand-btn-inner hidden" title="展開對話訊息欄">
+                    <i data-lucide="panel-right-open"></i>
+                    <span>展開訊息 ▶</span>
+                </button>
+            </div>
+
+            <!-- 主視野容器 -->
+            <div class="stage-view-wrapper" id="stageWrapper">
+                <!-- ⭐ AI 虛擬人背景層與 30% 淡化遮罩 -->
+                <div class="ai-bg-layer" id="aiBgLayer"></div>
+                <div class="bg-dim-overlay"></div>
+
+                <canvas id="three-canvas"></canvas>
+            </div>
+
+            <!-- 子視窗：PiP 浮動 / 並排平鋪 -->
+            <div class="pip-window" id="pipWindow" title="可在設定中開啟雙擊交換主畫面">
+                <div class="pip-resizer top" data-direction="top"></div>
+                <div class="pip-resizer bottom" data-direction="bottom"></div>
+                <div class="pip-resizer left" data-direction="left"></div>
+                <div class="pip-resizer right" data-direction="right"></div>
+                <div class="pip-resizer top-left" data-direction="top-left"></div>
+                <div class="pip-resizer top-right" data-direction="top-right"></div>
+                <div class="pip-resizer bottom-left" data-direction="bottom-left"></div>
+                <div class="pip-resizer bottom-right" data-direction="bottom-right"></div>
+
+                <!-- PiP 頂部把手欄 -->
+                <div class="pip-drag-bar" id="pipDragBar">
+                    <span class="pip-label" id="pipBadgeText">
+                        <i data-lucide="move" class="drag-icon"></i> 
+                        <span class="truncate-text">鏡頭預覽</span>
+                    </span>
+                    <div class="pip-actions">
+                        <button class="pip-btn cam-off-state" id="pipCamToggleBtn" title="點擊開啟鏡頭">
+                            <i data-lucide="eye-off" id="pipCamIcon"></i>
+                        </button>
+                        <button class="pip-btn" id="pipSplitBtn" title="切換為左右並行畫面">
+                            <i data-lucide="columns-2"></i>
+                        </button>
+                        <button class="pip-btn" id="pipSwapBtn" title="對調主副畫面">
+                            <i data-lucide="arrow-left-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pip-content" id="pipContent">
+                    <div class="camera-stream-wrapper" id="cameraStreamWrapper">
+                        <!-- ⭐ 鏡頭背景層與 30% 淡化遮罩 -->
+                        <div class="cam-bg-layer" id="camBgLayer"></div>
+                        <div class="bg-dim-overlay"></div>
+                        
+                        <img id="selfVideo" class="video-content hidden" alt="視訊串流" />
+                        
+                        <!-- PiP 模式下的緊湊未啟動卡片 -->
+                        <div id="selfAvatar" class="camera-off-compact">
+                            <div class="cam-off-icon-wrap">
+                                <i data-lucide="video-off"></i>
+                            </div>
+                            <div class="cam-off-info">
+                                <span class="cam-off-main truncate-text">鏡頭尚未啟動</span>
+                                <button class="btn-quick-cam-enable" id="quickCamEnableBtn">點此開啟鏡頭</button>
+                            </div>
+                        </div>
+
+                        <!-- 並排或主畫面時的居中大頭貼 -->
+                        <div class="split-avatar-container hidden" id="splitAvatarDisplay">
+                            <div class="avatar-interactive-circle" id="avatarCircleBtn" title="點擊更換大頭貼">
+                                <img id="splitAvatarImg" class="split-avatar-img hidden" alt="個人頭像" />
+                                <div class="avatar-default-icon" id="splitAvatarDefaultIcon">
+                                    <i data-lucide="user"></i>
+                                </div>
+                                <div class="avatar-hover-overlay">
+                                    <i data-lucide="camera"></i>
+                                    <span>更換</span>
+                                </div>
+                            </div>
+                            <span class="avatar-user-label" id="splitAvatarUserLabel">測試使用者</span>
+                            <input type="file" id="avatarUploadInput" accept="image/png, image/jpeg, image/webp" hidden>
+                        </div>
+
+                        <!-- 鏡頭處於並排或主畫面時的置中按鈕 (開關鏡頭與開始辨識並列) -->
+                        <div class="cam-action-overlay" id="camActionOverlay" style="display: flex; gap: 10px; align-items: center; justify-content: center;">
+                            <button class="ctrl-btn-text cam-off" id="camBtn">
+                                <span class="btn-icon" id="camBtnIcon">🚫</span>
+                                <span class="btn-label" id="camBtnLabel">開啟鏡頭</span>
+                            </button>
+                            <button class="ctrl-btn-text recog-off" id="recogBtn" style="background: #222; color: #fff; border: 2px solid #000; padding: 8px 14px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; font-weight: 800;">
+                                <span class="btn-icon" id="recogBtnIcon">⏹️</span>
+                                <span class="btn-label" id="recogBtnLabel">開始辨識</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 翻譯與對話訊息欄 -->
+        <section class="tile section-chat" id="chatPanel">
+            <div class="chat-header">
+                <div class="chat-header-title">
+                    <span class="chat-header-dot"></span>
+                    <span class="truncate-text">即時翻譯對話軌跡</span>
+                </div>
+                <button id="toggleChat" title="收起對話面板讓動作畫面最大化">◀ 收起</button>
+            </div>
+            
+            <div class="chat-area" id="chatArea">
+                <div class="chat-empty-state" id="chatEmptyState">
+                    <div class="sign-hand-icon">
+                        <span class="hand-wave-symbol">🤟</span>
+                    </div>
+                    <div class="empty-guide-title">AI 臺灣手語即時互譯</div>
+                    <p class="empty-guide-desc">點擊下方麥克風說話，或輸入文字，系統將同步進行雙向手語/語音轉譯。</p>
+                </div>
+            </div>
+
+            <!-- 輸入框底部列 -->
+            <div class="chat-input-wrapper">
+                <button class="mic-btn" id="recordBtn" title="開始語音輸入">
+                    <i data-lucide="mic" id="recordBtnIcon"></i>
+                </button>
+                <textarea id="chatInput" placeholder="請輸入文字 (Enter 送出)..." rows="1"></textarea>
+                <button class="send-btn" id="sendBtn" title="發送訊息">➤</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- 退出二次確認彈窗 -->
+    <div class="modal-overlay" id="exitModal">
+        <div class="confirm-modal-box">
+            <div class="confirm-header">
+                <i data-lucide="alert-triangle"></i>
+                <span>中斷對話確認</span>
+            </div>
+            <div class="confirm-body">
+                <h3>確定要退出工作站嗎？</h3>
+                <p>退出後將自動停止攝影機手語偵測與語音串流，</p>
+                <p>目前的對話軌跡將會關閉並儲存至紀錄</p>
+            </div>
+            <div class="confirm-footer">
+                <button class="btn-cancel" id="cancelExitBtn">取消</button>
+                <button class="btn-confirm-exit" id="confirmExitBtn">確認退出</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="history-recorder.js"></script>
+    <script type="module" src="translate.js?v=20261203-candidates2"></script>
+</body>
+</html>

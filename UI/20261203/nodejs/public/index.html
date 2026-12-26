@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>語手同行 - AI 臺灣手語即時雙向翻譯平台</title>
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="index.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body class="landing-page">
+
+    <!-- 頂部導覽列：融入毛玻璃漸層過渡、自訂手語線稿 SVG、Neubrutalism 登入實體按鈕 -->
+    <header class="top-navbar landing-navbar">
+        <div class="navbar-left-group">
+            <div href="index.html" class="landing-brand">
+                <!-- 自訂手語線稿 SVG：具備粗黑線條與專業幾何感，告別廉價 Emoji -->
+                <div class="brand-sign-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 11V6a2 2 0 0 0-4 0v4"/>
+                        <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+                        <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                    </svg>
+                </div>
+                <span class="brand-text">語手同行</span>
+            </div>
+        </div>
+
+        <div class="navbar-right-group">
+            <!-- 實體黑框主色按鈕，登入圖示置於左側 -->
+            <a href="login.html" class="btn-login-neubrutalism">
+                <i data-lucide="log-in"></i>
+                <span>立即登入/註冊</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- 主視覺區 (Hero Section) -->
+    <main class="hero-section">
+        <div class="hero-card">
+            <div class="hero-badge">AI 手語雙向轉譯平台</div>
+            <h1 class="hero-title">語手同行</h1>
+            <p class="hero-subtitle">Bridging the gap between spoken and sign language with AI</p>
+            <p class="hero-description">
+                專為無障礙溝通打造。透過前端影像辨識與 3D 虛擬人互動技術，實現臺灣手語（TSL）與口語/文字的即時雙向溝通。
+            </p>
+            
+            <div class="hero-cta-group">
+            <a href="translate.html?guest=1" class="btn-hero-primary">
+                    <span>開始使用</span>
+                    <i data-lucide="arrow-right"></i>
+                </a>
+                <a href="#features" class="btn-hero-secondary">
+                    <i data-lucide="sparkles"></i>
+                    <span>功能展示</span>
+                </a>
+            </div>
+        </div>
+
+        <a href="#features" class="scroll-indicator" aria-label="捲動至功能展示">
+            <span class="scroll-text">探索功能</span>
+            <i data-lucide="chevron-down"></i>
+        </a>
+    </main>
+
+    <!-- 功能展示區塊 -->
+    <section class="landing-features" id="features">
+        <div class="section-title-wrap">
+            <div class="section-title-tag">
+                <i data-lucide="layers"></i>
+                <span>CORE CAPABILITIES</span>
+            </div>
+            <h2 class="section-title">功能展示</h2>
+            <p class="section-desc">透過專業模型與雙向介面，打破溝通壁壘</p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-display-card">
+                <div class="card-header bg-subtle-slate">
+                    <div class="card-header-label">
+                        <i data-lucide="camera"></i>
+                        <span>即時視訊手語辨識</span>
+                    </div>
+                    <span class="status-pill live">TSL LIVE</span>
+                </div>
+                <div class="feature-img-frame">
+                    <img src="/pic/sys-main-feature.png" alt="視訊手語辨識介面示意" class="feature-preview-img preview-img" onerror="this.src='/pic/sys-background.jpg'">
+                    <div class="img-caption-overlay">
+                        <span>鏡頭影像即時擷取手勢軌跡與骨架分析</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <h3>鏡頭影像串流轉譯</h3>
+                    <p>手語使用者在鏡頭前自然比出手語，系統即刻解析手勢並轉譯為通順之文字與語音訊息。</p>
+                </div>
+            </article>
+
+            <article class="feature-display-card">
+                <div class="card-header bg-focus-cyan">
+                    <div class="card-header-label">
+                        <i data-lucide="bot"></i>
+                        <span>3D 虛擬人手語演示</span>
+                    </div>
+                    <span class="status-pill ai">3D AGENT</span>
+                </div>
+                <div class="feature-img-frame">
+                    <img src="/pic/sys-special.png" alt="3D 虛擬人手語動作演示" class="feature-preview-img preview-img">
+                    <div class="img-caption-overlay">
+                        <span>輸入文字或語音即刻生成流暢動作</span>
+                    </div>
+                </div>
+                <div class="feature-card-footer">
+                    <h3>流暢擬真肢體表達</h3>
+                    <p>非手語使用者輸入文字或語音後，AI 自動帶動 3D 虛擬角色演示標準臺灣手語動作。</p>
+                </div>
+            </article>
+        </div>
+
+        <div class="landing-bottom-cta">
+            <div class="cta-inner-text">
+                <h3>準備好打破溝通界線了嗎？</h3>
+                <p>無需安裝任何額外外掛，立即登入體驗雙向翻譯。</p>
+            </div>
+            <a href="translate.html?guest=1" class="btn-bottom-start">
+                <span>立即登入工作站</span>
+                <i data-lucide="arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 首頁圖片放大檢視 -->
+    <div id="imageModal" class="img-modal" aria-hidden="true">
+        <span class="close-btn" id="closeModalBtn" role="button" tabindex="0" aria-label="關閉圖片">&times;</span>
+        <img class="modal-content" id="fullImg" alt="放大圖片檢視">
+    </div>
+
+    <!-- 頁尾 -->
+    <footer class="site-footer">
+        <div class="footer-container">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <span class="footer-sign-icon">
+                        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 11V6a2 2 0 0 0-4 0v4"/>
+                            <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+                            <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+                            <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                        </svg>
+                    </span>
+                    <span>語手同行</span>
+                </div>
+                <p>專為臺灣手語打造的無障礙 AI 雙向轉譯平台</p>
+            </div>
+            <div class="footer-info">
+                <p class="footer-contact"><i data-lucide="mail"></i> support@translatingapp.com</p>
+                <p class="footer-copyright">© 2026 語手同行. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        });
+    </script>
+    <script src="index.js"></script>
+</body>
+</html>

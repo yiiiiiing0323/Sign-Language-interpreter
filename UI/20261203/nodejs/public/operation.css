@@ -1,0 +1,363 @@
+/* =========================================================================
+   操作說明專屬佈局 (完全修復底部裁切、加入指向箭頭標籤、FAQ 優化)
+   ========================================================================= */
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #f4f5f7;
+}
+
+/* 主視窗框架 */
+.app-body-layout {
+    display: flex;
+    width: 100vw;
+    height: calc(100vh - 72px);
+    overflow: hidden;
+}
+
+/* =========================================================================
+   1. 主工作區與大綱進度條
+   ========================================================================= */
+.operation-container {
+    flex: 1 !important;
+    display: flex !important;
+    height: 100%;
+    min-width: 0 !important;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.operation-toc {
+    width: 260px;
+    height: 100%;
+    background: #ffffff;
+    border-right: 3px solid #000000;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.toc-header {
+    border-bottom: 2.5px solid #000000;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+}
+
+.toc-title {
+    font-weight: 900;
+    font-size: 1.15rem;
+    color: #000;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.toc-title svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.5;
+}
+
+.toc-progress-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.toc-progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #444;
+}
+
+.toc-progress-bar {
+    width: 100%;
+    height: 10px;
+    background: #f0f0f0;
+    border: 2px solid #000000;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.toc-progress-fill {
+    width: 0%;
+    height: 100%;
+    background: #00ffcc;
+    transition: width 0.25s ease;
+}
+
+.toc-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #000;
+    text-decoration: none;
+    padding: 10px 12px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    transition: all 0.15s;
+}
+
+.step-badge {
+    width: 22px;
+    height: 22px;
+    border: 2px solid #000;
+    border-radius: 4px;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    flex-shrink: 0;
+}
+
+.toc-item:hover:not(.active) {
+    background: #f0f0f0;
+    border-color: #000000;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0 #000000;
+}
+
+.toc-item.active {
+    background: #000000;
+    color: #ffffff !important;
+    border-color: #000000;
+    box-shadow: 3px 3px 0 #00ffff;
+}
+
+.toc-item.active .step-badge {
+    background: #00ffcc;
+    color: #000000;
+}
+
+.toc-faq-header {
+    margin-top: 10px;
+    border-top: 2px dashed #ccc;
+    padding-top: 14px;
+}
+
+.faq-badge {
+    background: #ffde4d !important;
+    color: #000000 !important;
+}
+
+/* =========================================================================
+   3. 右側內容區與指向性截圖框 (已加入適當的大小與比例限制)
+   ========================================================================= */
+.operation-main-content {
+    flex: 1;
+    height: 100%;
+    background: #f4f5f7;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    box-sizing: border-box;
+    display: flex;
+    justify-content: center;
+}
+
+.content-inner-wrapper {
+    width: 100%;
+    max-width: 900px;
+    padding: 40px 30px 60px 30px;
+    box-sizing: border-box;
+}
+
+.content-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.step-tag {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 4px 10px;
+    border: 2px solid #000;
+    font-size: 0.75rem;
+    font-weight: 900;
+    border-radius: 4px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+.content-section h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #000;
+}
+
+.content-section p {
+    margin: 0;
+    font-size: 1.02rem;
+    line-height: 1.7;
+    color: #222;
+    font-weight: bold;
+}
+
+.op-hr {
+    border: none;
+    border-top: 3px solid #000;
+    margin: 40px 0;
+}
+
+/* ⭐ 截圖外框容器：限制最大高度與合適比例，避免圖片過於巨大滿版 */
+.op-img-box {
+    width: 100%;
+    max-width: 760px;          /* 限制最大寬度，使其集中舒適 */
+    max-height: 400px;         /* 限制最大高度，防止圖片過長 */
+    border: 3px solid #000;
+    box-shadow: 6px 6px 0px #000;
+    background: #1e293b;       /* 深色背景衬底，讓截圖更有質感 */
+    overflow: hidden;
+    margin: 14px auto;         /* 置中呈現 */
+    position: relative;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+.op-img-box img {
+    width: 100%;
+    height: 100%;
+    max-height: 394px;
+    display: block;
+    object-fit: contain;       /* 確保圖片完整呈現、不被強制裁切變形 */
+    background: #000;
+}
+
+/* 帶有瀏覽器視窗模擬的指引示意 */
+.img-fallback.browser-mockup {
+    height: 240px;
+    background: #ffffff;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 30px;
+}
+
+.mockup-url-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background: #f0f0f0;
+    border: 2px solid #000;
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+    font-family: monospace;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 2px 2px 0 #000;
+}
+
+/* 具備空間指向性的箭頭提示框 */
+.guide-marker {
+    position: absolute;
+    background: #ff4d4d;
+    color: #fff;
+    border: 2.5px solid #000;
+    font-size: 0.85rem;
+    font-weight: 900;
+    padding: 6px 12px;
+    border-radius: 6px;
+    box-shadow: 3px 3px 0 #000;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    z-index: 5;
+    animation: markerBounce 1.5s infinite alternate ease-in-out;
+}
+
+.marker-browser-prompt {
+    top: 50px;
+    left: 18px;
+}
+
+.marker-bottom-input {
+    bottom: 20px;
+    right: 20px;
+}
+
+.marker-left-list {
+    top: 30px;
+    left: 20px;
+}
+
+.arrow-up-left, .arrow-down, .arrow-left {
+    font-size: 1.1rem;
+    line-height: 1;
+}
+
+@keyframes markerBounce {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-4px); }
+}
+
+.fallback-text {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #666;
+    text-align: center;
+}
+
+.fallback-text svg {
+    width: 28px;
+    height: 28px;
+    stroke-width: 2;
+}
+
+/* FAQ 樣式 */
+.faq-main-title {
+    color: #000 !important;
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+}
+
+.faq-item {
+    background: #fff;
+    border: 2.5px solid #000;
+    border-radius: 8px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    box-shadow: 4px 4px 0px #000;
+}
+
+.faq-q {
+    background: #00ffff;
+    padding: 14px 18px;
+    font-weight: 900;
+    font-size: 0.98rem;
+    border-bottom: 2px solid #000;
+}
+
+.faq-a {
+    padding: 14px 18px;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    font-weight: 800;
+    color: #222;
+    background: #fff;
+}

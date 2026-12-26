@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>系統設定 - 語手同行</title>
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="settings.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body>
+    <header class="top-navbar">
+        <!-- 獨立設定頁情境：以返回上一頁為核心導覽入口 -->
+        <div class="navbar-left-group">
+            <button class="nav-back-btn" id="navBackBtn" title="返回先前工作區">
+                <i data-lucide="arrow-left"></i>
+                <span>返回</span>
+            </button>
+        </div>
+
+        <div class="navbar-center-title">系統設定</div>
+
+        <div class="navbar-right-group">
+            <div class="user-menu-container">
+                <!-- 修正右上角頭像排版 Bug：純圓形容器，杜絕標籤文字溢出干擾 -->
+                <div class="user-avatar" id="userIcon" title="帳號選單">
+                    <img id="topNavAvatarImg" class="avatar-preview-img hidden" alt="" />
+                    <span id="topNavAvatarIcon" class="avatar-icon-wrap">
+                        <i data-lucide="user"></i>
+                    </span>
+                </div>
+                
+                <div class="dropdown-menu" id="userDropdown">
+                    <div class="dropdown-arrow"></div>
+                    <div class="dropdown-user-header">
+                        <div class="dropdown-user-avatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="dropdown-user-meta">
+                            <span class="dropdown-user-name" id="dropdownUserName">測試使用者</span>
+                            <span class="dropdown-user-badge">已認證會員</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-links">
+                        <a href="settings.html" class="dropdown-item active">
+                            <i data-lucide="settings"></i>
+                            <span>設定</span>
+                        </a>
+                        <div class="dropdown-gap-divider"></div>
+                        <a href="javascript:void(0)" class="dropdown-item logout-link" id="logoutMenuBtn">
+                            <i data-lucide="log-out"></i>
+                            <span>登出</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="content-container">
+        <div class="settings-layout">
+            <!-- 左側設定分頁 Tabs -->
+            <aside class="settings-tabs">
+                <button class="tab-btn active" data-tab="account">
+                    <i data-lucide="user"></i>
+                    <span>個人資料</span>
+                </button>
+                <button class="tab-btn" data-tab="preference">
+                    <i data-lucide="sliders"></i>
+                    <span>偏好設定</span>
+                </button>
+                <button class="tab-btn" data-tab="security">
+                    <i data-lucide="shield-check"></i>
+                    <span>安全與隱私</span>
+                </button>
+            </aside>
+
+            <!-- 右側內容面板 -->
+            <section class="settings-panels">
+                <!-- 1. 個人資料 -->
+                <div class="tab-panel active" id="panel-account">
+                    <h2>個人資料</h2>
+                    <p class="panel-desc">管理您的工作台公開資訊與頭像。</p>
+                    <hr>
+
+                    <div class="profile-layout-grid">
+                        <!-- 左邊表單欄 -->
+                        <div class="profile-form-col">
+                            <div class="form-group" id="userNameFormGroup">
+                                <label class="form-label" for="userNameInput">使用者名稱</label>
+                                <input type="text" class="form-input" id="userNameInput" value="測試使用者" maxlength="20">
+                                <span class="form-error-msg" id="userNameError">使用者名稱長度需介於 2 至 20 個字元</span>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">電子郵件帳號</label>
+                                <div class="locked-input-wrapper">
+                                    <input type="email" id="userEmailInput" class="form-input disabled" value="user@example.com" disabled readonly>
+                                    <span class="lock-indicator" title="此欄位已安全鎖定">
+                                        <i data-lucide="lock"></i>
+                                    </span>
+                                </div>
+                                <div class="field-info-badge">
+                                    <i data-lucide="info"></i>
+                                    <span>安全綁定項目，目前僅限系統管理員變更。</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右邊頭像上傳卡：徹底消除切半問題 -->
+                        <div class="profile-avatar-col">
+                            <label class="form-label">個人大頭貼</label>
+                            <div class="avatar-upload-card" id="avatarCardWrapper">
+                                <div class="avatar-display-box" id="avatarDisplayBox">
+                                    <img id="avatarPreview" class="avatar-img hidden" alt="" />
+                                    <div class="avatar-solid-fallback" id="avatarFallback">
+                                        <i data-lucide="user"></i>
+                                    </div>
+                                </div>
+                                <div class="avatar-action-btns">
+                                    <label class="btn-avatar-upload" for="avatarFileInput">
+                                        <i data-lucide="upload"></i> 更換頭像
+                                    </label>
+                                    <input type="file" id="avatarFileInput" accept="image/png, image/jpeg, image/webp" hidden>
+                                    <span class="avatar-size-tip">支援 PNG、JPG 或 WEBP (小於 2MB)</span>
+                                    <span class="avatar-error-tip hidden" id="avatarErrorTip">
+                                        <i data-lucide="alert-circle"></i> 檔案格式不支援或大小超過 2MB
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 偏好設定 -->
+                <div class="tab-panel" id="panel-preference">
+                    <h2>偏好設定</h2>
+                    <p class="panel-desc">客製化您的工作站介面與翻譯操作行為。</p>
+                    <hr>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">快捷發送訊息</span>
+                            <span class="setting-hint">在翻譯工作台按下 Enter 鍵立即送出訊息，Shift + Enter 進行換行。</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="prefEnterToSend" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">翻譯完成通知提示音</span>
+                            <span class="setting-hint">當模型完成即時語音或手語轉譯時播放柔和提示聲。</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="prefNotificationSound" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">雙擊交換主畫面</span>
+                            <span class="setting-hint">開啟後，雙擊浮動子畫面可交換自己的鏡頭與手語虛擬人畫面。</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="prefDoubleClickSwap">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row">
+                        <div class="setting-info">
+                            <span class="setting-label">下次登入時不再彈出此導覽</span>
+                            <span class="setting-hint">開啟後，登入工作站時不會自動顯示新手導覽；之後可隨時關閉以恢復提示。</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" id="prefSkipWelcomeGuide">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="setting-row disabled-row">
+                        <div class="setting-info">
+                            <span class="setting-label">高對比暗色模式 (開發中)</span>
+                            <span class="setting-hint">提供夜間操作的黑底 Neubrutalism 風格。</span>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" disabled>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. 安全與隱私 -->
+                <div class="tab-panel" id="panel-security">
+                    <h2>安全與隱私</h2>
+                    <p class="panel-desc">保障您的帳號安全與資料防護。</p>
+                    <hr>
+
+                    <div class="form-group" id="oldPwdGroup">
+                        <label class="form-label" for="oldPwdInput">目前密碼</label>
+                        <div class="password-field">
+                            <input type="password" class="form-input" id="oldPwdInput" placeholder="請輸入目前密碼" autocomplete="current-password">
+                            <button type="button" class="toggle-password" data-target="oldPwdInput" aria-label="顯示密碼" aria-pressed="false">
+                                <i data-lucide="eye" class="icon-show"></i>
+                                <i data-lucide="eye-off" class="icon-hide"></i>
+                            </button>
+                        </div>
+                        <span class="form-error-msg" id="oldPwdError">密碼不可為空</span>
+                    </div>
+
+                    <div class="form-group" id="newPwdGroup">
+                        <label class="form-label" for="newPwdInput">新密碼</label>
+                        <div class="password-field">
+                            <input type="password" class="form-input" id="newPwdInput" placeholder="請輸入至少 8 位字元之新密碼" autocomplete="new-password">
+                            <button type="button" class="toggle-password" data-target="newPwdInput" aria-label="顯示密碼" aria-pressed="false">
+                                <i data-lucide="eye" class="icon-show"></i>
+                                <i data-lucide="eye-off" class="icon-hide"></i>
+                            </button>
+                        </div>
+                        <span class="form-error-msg" id="newPwdError">新密碼長度須至少為 6 碼</span>
+                    </div>
+                </div>
+
+                <!-- 底部儲存動作欄 -->
+                <footer class="settings-action-bar">
+                    <div class="unsaved-status-indicator" id="unsavedIndicator">
+                        <span class="dot-pulse"></span>
+                        <span>有尚未儲存的變更</span>
+                    </div>
+                    <button class="btn-save" id="saveSettingsBtn" disabled>
+                        <i data-lucide="check"></i>
+                        <span>儲存變更</span>
+                    </button>
+                </footer>
+            </section>
+        </div>
+    </main>
+
+    <!-- 儲存成功 Toast 提示 -->
+    <div class="toast-notification" id="toastNotification">
+        <i data-lucide="check-circle-2"></i>
+        <span id="toastMsg">設定已成功儲存！</span>
+    </div>
+
+    <!-- 登出二次確認彈窗 -->
+    <div class="modal-overlay" id="logoutConfirmModal">
+        <div class="confirm-modal-box">
+            <div class="confirm-header">
+                <i data-lucide="alert-triangle"></i>
+                <span>登出確認</span>
+            </div>
+            <div class="confirm-body">
+                <h3>確定要登出系統嗎？</h3>
+                <p>登出後將返回登入畫面，尚未儲存的變更將會遺失。</p>
+            </div>
+            <div class="confirm-footer">
+                <button class="btn-cancel" id="cancelLogoutBtn">取消</button>
+                <button class="btn-confirm-exit" id="confirmLogoutBtn">確認登出</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="settings.js"></script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+/* =========================================================================
+   首頁著陸頁專用樣式 (Neubrutalism 設計系統 + 導覽列漸層過渡)
+   ========================================================================= */
+
+body.landing-page {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+    background-color: #f4f5f7;
+    color: #000000;
+    overflow-x: hidden;
+    overflow-y: auto !important;
+}
+
+/* =========================================================================
+   1. 導覽列升級：毛玻璃漸層過渡、消弭生硬切線、自訂手語線稿、實體按鈕
+   ========================================================================= */
+.top-navbar.landing-navbar {
+    height: 72px;
+    padding: 0 32px;
+    /* 漸層毛玻璃底色：讓背景插畫最上方自然微透，消除硬切邊斷層 */
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 3px solid #000000;
+    box-shadow: 0 4px 0px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-sizing: border-box;
+}
+
+/* 品牌 Logo 區域 */
+.landing-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #000000;
+    user-select: none;
+    cursor: default; /* 游標維持一般箭頭，不可點擊 */
+}
+
+/* 自訂手語 SVG 容器：粗黑框與高飽和底色 */
+.brand-sign-icon {
+    width: 38px;
+    height: 38px;
+    border: 2px solid #000000;
+    border-radius: 8px;
+    background: #00ffcc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0px #000000;
+    flex-shrink: 0;
+}
+
+.brand-sign-icon svg {
+    color: #000000;
+}
+
+.brand-text {
+    font-size: 1.3rem;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    color: #000000;
+}
+
+/* 立即登入實體按鈕：符合內頁標準元件規格 */
+.btn-login-neubrutalism {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #00ffcc;
+    color: #000000;
+    border: 2.5px solid #000000;
+    padding: 8px 18px;
+    font-size: 0.92rem;
+    font-weight: 900;
+    border-radius: 6px; /* 與內頁一致的 6px 幾何微圓角 */
+    box-shadow: 3px 3px 0px #000000;
+    text-decoration: none;
+    transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease;
+    user-select: none;
+}
+
+.btn-login-neubrutalism svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+    transition: transform 0.15s ease;
+}
+
+.btn-login-neubrutalism:hover {
+    background: #00e6b8;
+    transform: translate(-1.5px, -1.5px);
+    box-shadow: 4.5px 4.5px 0px #000000;
+}
+
+.btn-login-neubrutalism:hover svg {
+    transform: translateX(3px); /* 滑鼠懸停時箭頭微微向前，強化進入語意 */
+}
+
+.btn-login-neubrutalism:active {
+    transform: translate(1.5px, 1.5px);
+    box-shadow: 1.5px 1.5px 0px #000000;
+}
+
+/* =========================================================================
+   2. Hero 區塊：插畫柔和過渡與居中 Neubrutalism 卡片
+   ========================================================================= */
+.hero-section {
+    min-height: calc(100vh - 72px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    padding: 40px 20px 80px 20px;
+    box-sizing: border-box;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(244, 245, 247, 0.92) 100%);
+    overflow: hidden;
+}
+
+/* 柔和插畫背景襯底 */
+.hero-section::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background-image: url('/pic/mainpage.avif');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.28;
+    z-index: 0;
+}
+
+/* 居中核心卡片 */
+.hero-card {
+    position: relative;
+    z-index: 1;
+    background: #ffffff;
+    border: 3px solid #000000;
+    box-shadow: 8px 8px 0px #000000;
+    border-radius: 10px;
+    padding: 40px 36px;
+    max-width: 660px;
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    animation: heroSlideUp 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes heroSlideUp {
+    from { transform: translateY(16px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.hero-badge {
+    background: #ffde4d;
+    border: 2px solid #000000;
+    font-size: 0.82rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 4px;
+    box-shadow: 2px 2px 0px #000000;
+    margin-bottom: 14px;
+}
+
+.hero-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    margin: 0 0 8px 0;
+    color: #000000;
+    letter-spacing: 1px;
+}
+
+.hero-subtitle {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #475569;
+    margin: 0 0 16px 0;
+    line-height: 1.5;
+}
+
+.hero-description {
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: #333333;
+    font-weight: 600;
+    margin: 0 0 28px 0;
+    max-width: 500px;
+}
+
+/* 行動呼籲按鈕組 */
+.hero-cta-group {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.btn-hero-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #00ffcc;
+    color: #000000;
+    text-decoration: none;
+    font-size: 1.02rem;
+    font-weight: 900;
+    padding: 12px 26px;
+    border: 2.5px solid #000000;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0px #000000;
+    transition: all 0.12s ease;
+}
+
+.btn-hero-primary svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+}
+
+.btn-hero-primary:hover {
+    background: #00e6b8;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #000000;
+}
+
+.btn-hero-primary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #000000;
+}
+
+.btn-hero-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    color: #000000;
+    text-decoration: none;
+    font-size: 1.02rem;
+    font-weight: 900;
+    padding: 12px 22px;
+    border: 2.5px solid #000000;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0px #000000;
+    transition: all 0.12s ease;
+}
+
+.btn-hero-secondary svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+}
+
+.btn-hero-secondary:hover {
+    background: #f0f0f0;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #000000;
+}
+
+.btn-hero-secondary:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #000000;
+}
+
+/* 往下滾動指示器 */
+.scroll-indicator {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: #000000;
+    font-weight: 900;
+    font-size: 0.8rem;
+    z-index: 1;
+    animation: scrollBounce 1.5s infinite ease-in-out;
+}
+
+.scroll-indicator svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+}
+
+@keyframes scrollBounce {
+    0%, 100% { transform: translate(-50%, 0); }
+    50% { transform: translate(-50%, 6px); }
+}
+
+/* =========================================================================
+   3. 功能展示區塊
+   ========================================================================= */
+.landing-features {
+    padding: 80px 20px 100px 20px;
+    background: #ffffff;
+    border-top: 3px solid #000000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.section-title-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 48px;
+}
+
+.section-title-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #e2e8f0;
+    border: 2px solid #000000;
+    border-radius: 4px;
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 900;
+    box-shadow: 2px 2px 0px #000000;
+    margin-bottom: 12px;
+}
+
+.section-title-tag svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+}
+
+.section-title {
+    font-size: 2.2rem;
+    font-weight: 900;
+    margin: 0 0 8px 0;
+    letter-spacing: 0.5px;
+}
+
+.section-desc {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #64748b;
+    margin: 0;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(320px, 490px));
+    gap: 32px;
+    width: 100%;
+    max-width: 1040px;
+    margin-bottom: 60px;
+}
+
+@media (max-width: 860px) {
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.feature-display-card {
+    background: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 8px;
+    box-shadow: 8px 8px 0px #000000;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.feature-display-card:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 11px 11px 0px #000000;
+}
+
+.feature-display-card .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 18px;
+    border-bottom: 2.5px solid #000000;
+}
+
+.card-header-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 900;
+    font-size: 0.95rem;
+}
+
+.card-header-label svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+}
+
+.status-pill {
+    font-size: 0.7rem;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1.5px solid #000000;
+}
+
+.status-pill.live {
+    background: #ffde4d;
+    color: #000000;
+}
+
+.status-pill.ai {
+    background: #000000;
+    color: #00ffff;
+}
+
+/* 嚴格鎖定 16:10 比例以杜絕留白跑版 */
+.feature-img-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    background: #1e293b;
+    overflow: hidden;
+    border-bottom: 2.5px solid #000000;
+}
+
+.feature-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.img-caption-overlay {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 4px;
+    border: 1px solid #00ffcc;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+}
+
+.feature-card-footer {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: #ffffff;
+    flex: 1;
+}
+
+.feature-card-footer h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 900;
+    color: #000000;
+}
+
+.feature-card-footer p {
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #475569;
+    font-weight: 600;
+}
+
+/* 底部呼籲橫幅 */
+.landing-bottom-cta {
+    max-width: 1040px;
+    width: 100%;
+    background: #000000;
+    color: #ffffff;
+    border: 3px solid #000000;
+    border-radius: 8px;
+    box-shadow: 8px 8px 0px #00ffcc;
+    padding: 34px 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+
+.cta-inner-text h3 {
+    margin: 0 0 6px 0;
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #ffffff;
+}
+
+.cta-inner-text p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.btn-bottom-start {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: #00ffcc;
+    color: #000000;
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 900;
+    padding: 13px 26px;
+    border: 2.5px solid #ffffff;
+    border-radius: 6px;
+    box-shadow: 4px 4px 0px #ffffff;
+    transition: all 0.12s ease;
+}
+
+.btn-bottom-start svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.5;
+}
+
+.btn-bottom-start:hover {
+    background: #ffffff;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #00ffcc;
+}
+
+.btn-bottom-start:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px #ffffff;
+}
+
+/* =========================================================================
+   4. 頁尾樣式
+   ========================================================================= */
+.site-footer {
+    background: #ffffff;
+    border-top: 3px solid #000000;
+    padding: 28px 24px;
+    box-sizing: border-box;
+}
+
+.footer-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.footer-brand .footer-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.15rem;
+    font-weight: 900;
+    margin-bottom: 4px;
+}
+
+.footer-sign-icon {
+    display: flex;
+    align-items: center;
+    color: #000000;
+}
+
+.footer-brand p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: #64748b;
+    font-weight: 700;
+}
+
+.footer-info {
+    text-align: right;
+}
+
+.footer-contact {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 4px 0;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #000000;
+}
+
+.footer-contact svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+}
+
+.footer-copyright {
+    margin: 0;
+    font-size: 0.78rem;
+    color: #94a3b8;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .footer-container {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .footer-info {
+        text-align: left;
+    }
+}

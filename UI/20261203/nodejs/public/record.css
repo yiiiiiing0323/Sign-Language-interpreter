@@ -1,0 +1,504 @@
+/* =========================================================================
+   歷史紀錄專用樣式 (Neubrutalism 風格 + 動作按鈕 + 影片縮圖支援)
+   ========================================================================= */
+
+body {
+    margin: 0;
+    height: 100vh;
+    overflow: hidden;
+    background-color: #f4f5f7;
+}
+
+/* 主雙欄版面容器 */
+main.content-container.record-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    max-width: 1400px !important;
+    width: 95% !important;
+    height: calc(100vh - 100px) !important;
+    margin: 20px auto !important;
+    border: 3px solid #000 !important;
+    background: #fff !important;
+    box-shadow: 8px 8px 0px #000 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+    padding: 0 !important;
+}
+
+/* 左側紀錄清單區 */
+.record-sidebar {
+    width: 400px !important;
+    height: 100% !important;
+    border-right: 3px solid #000 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #f8f9fa !important;
+    flex-shrink: 0 !important;
+    box-sizing: border-box !important;
+}
+
+/* 搜尋列 */
+.search-box {
+    padding: 14px 16px;
+    border-bottom: 3px solid #000;
+    background: #fff;
+}
+
+.search-input-wrapper {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.search-icon {
+    position: absolute;
+    left: 12px;
+    width: 18px;
+    height: 18px;
+    color: #666;
+    stroke-width: 2.5;
+    pointer-events: none;
+}
+
+#searchInput {
+    width: 100%;
+    border: 2.5px solid #000;
+    padding: 10px 12px 10px 38px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    border-radius: 6px;
+    outline: none;
+    background: #fafafa;
+    box-sizing: border-box;
+    transition: all 0.15s;
+}
+
+#searchInput:focus {
+    background: #fff;
+    box-shadow: 3px 3px 0px #00ffcc;
+}
+
+/* 清單滾動容器 */
+.record-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 歷史卡片單元 */
+.record-item {
+    background: #fff;
+    border: 2.5px solid #000;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    box-shadow: 3px 3px 0px #000;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+}
+
+.record-item:hover {
+    background: #fdfdfd;
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0px #000;
+}
+
+.record-item.pinned {
+    background: #fffef0;
+    border-color: #000;
+}
+
+.record-item.active {
+    background: #000 !important;
+    color: #fff;
+    border-color: #000;
+    box-shadow: 4px 4px 0px #00ffff !important;
+}
+
+/* 卡片上方：元資訊與快捷動作按鈕 */
+.item-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.item-badge-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.badge-tag {
+    font-size: 0.72rem;
+    font-weight: 900;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1.5px solid #000;
+    background: #ffde4d;
+    color: #000;
+}
+
+.record-item.active .badge-tag {
+    border-color: #fff;
+}
+
+.item-time {
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: #666;
+}
+
+.record-item.active .item-time {
+    color: #bbb;
+}
+
+/* 快捷操作按鈕組 */
+.item-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.action-btn {
+    background: #fff;
+    border: 1.5px solid #000;
+    border-radius: 4px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: #000;
+    transition: transform 0.1s, background 0.1s;
+}
+
+.action-btn svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.5;
+}
+
+.action-btn:hover {
+    background: #f0f0f0;
+    transform: scale(1.1);
+}
+
+.action-btn.delete-btn:hover {
+    background: #ff4d4d;
+    color: #fff;
+}
+
+.action-btn.pin-btn.active {
+    background: #ffde4d;
+}
+
+.record-item.active .action-btn {
+    border-color: #fff;
+    background: #222;
+    color: #fff;
+}
+
+.record-item.active .action-btn:hover {
+    background: #444;
+}
+
+/* 卡片主體佈局：左側手語縮圖 + 右側內文摘要 */
+.item-body {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+/* 手語辨識小縮圖 */
+.sign-thumb {
+    width: 68px;
+    height: 52px;
+    border: 2px solid #000;
+    border-radius: 6px;
+    background: #eef3ff;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0px #000;
+}
+
+.record-item.active .sign-thumb {
+    border-color: #fff;
+    box-shadow: 2px 2px 0px #fff;
+}
+
+.sign-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sign-thumb-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.65rem;
+    font-weight: 900;
+    color: #000;
+}
+
+.sign-thumb-fallback svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
+}
+
+.sign-badge {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    font-size: 0.6rem;
+    font-weight: 900;
+    background: #00ffcc;
+    color: #000;
+    padding: 1px 3px;
+    border-radius: 2px;
+    border: 1px solid #000;
+}
+
+/* 文字摘要區塊 */
+.item-text-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.item-title {
+    font-weight: 900;
+    font-size: 0.98rem;
+    margin: 0 0 4px 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item-preview {
+    font-size: 0.83rem;
+    color: #555;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0;
+    font-weight: 700;
+}
+
+.record-item.active .item-preview {
+    color: #ddd;
+}
+
+/* 右側主視窗檢視區 */
+.record-main-view {
+    flex: 1;
+    height: 100%;
+    background: #fafafa;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-sizing: border-box;
+}
+
+.empty-view {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #888;
+    font-weight: 800;
+    gap: 12px;
+}
+
+.empty-icon-box {
+    width: 72px;
+    height: 72px;
+    border: 3px solid #000;
+    border-radius: 12px;
+    background: #ffde4d;
+    box-shadow: 4px 4px 0px #000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+}
+
+.empty-icon-box svg {
+    width: 36px;
+    height: 36px;
+    stroke-width: 2.2;
+}
+
+/* 詳情對話標頭 */
+.chat-detail-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.detail-header {
+    padding: 16px 24px;
+    border-bottom: 3px solid #000;
+    background: #fff;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.detail-header h2 {
+    margin: 0 0 4px 0;
+    font-weight: 900;
+    font-size: 1.35rem;
+}
+
+#detailTime {
+    font-size: 0.82rem;
+    color: #666;
+    font-weight: 800;
+}
+
+.action-btn-pill {
+    background: #00ffcc;
+    border: 2px solid #000;
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-weight: 900;
+    font-size: 0.85rem;
+    cursor: pointer;
+    box-shadow: 2px 2px 0px #000;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.action-btn-pill svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+}
+
+.action-btn-pill:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0px #000;
+}
+
+.action-btn-pill:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #000;
+}
+
+/* 對話紀錄泡泡區 */
+.detail-chat-area {
+    flex: 1;
+    overflow-y: auto;
+    /* 底部設定足夠的 padding 空間 (至少 32-48px) */
+    padding: 24px 30px 48px 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #f4f5f7;
+}
+
+.msg-container {
+    display: flex;
+    flex-direction: column;
+    max-width: 75%;
+    width: fit-content;
+}
+
+.msg-container.me {
+    align-self: flex-end;
+    align-items: flex-end;
+}
+
+.msg-container.ai {
+    align-self: flex-start;
+    align-items: flex-start;
+}
+
+.msg-header-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+}
+
+.msg-username {
+    font-size: 0.78rem;
+    color: #000;
+    font-weight: 900;
+}
+
+.msg-source-tag {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 3px;
+    border: 1px solid #000;
+    background: #fff;
+}
+
+.bubble {
+    padding: 12px 18px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    word-break: break-all;
+    white-space: pre-wrap;
+    line-height: 1.5;
+    font-weight: 700;
+    box-shadow: 3px 3px 0px #000;
+    border: 2.5px solid #000;
+}
+
+.me .bubble {
+    background-color: #00ffff;
+    color: #000;
+}
+
+.ai .bubble {
+    background-color: #fff;
+    color: #000;
+}
+
+/* 對話結尾視覺標記樣式 */
+.chat-end-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 24px;
+    margin-bottom: 8px;
+    width: 100%;
+    color: #555;
+    font-size: 0.82rem;
+    font-weight: 900;
+}
+
+.chat-end-marker span {
+    background: #fff;
+    border: 2px solid #000;
+    padding: 6px 16px;
+    border-radius: 6px;
+    box-shadow: 3px 3px 0px #000;
+    letter-spacing: 0.5px;
+}
+
+.hidden {
+    display: none !important;
+}

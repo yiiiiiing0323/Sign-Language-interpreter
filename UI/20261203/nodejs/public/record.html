@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>歷史紀錄 - 語手同行</title>
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="record.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body>
+    <header class="top-navbar">
+        <button class="menu-toggle-btn" id="menuToggle" aria-label="選單">
+            <i data-lucide="menu"></i>
+        </button>
+        <div class="navbar-center-title">歷史紀錄</div>
+        
+        <div class="navbar-right-group">
+            <a href="home.html" class="back-to-menu-btn" id="backToMenu">
+                <i data-lucide="home"></i> 回到首頁
+            </a>
+            <div class="user-menu-container">
+                <div class="user-avatar" id="userIcon" title="帳號選單">
+                    <i data-lucide="user"></i>
+                </div>
+
+                <div class="dropdown-menu" id="userDropdown">
+                    <div class="dropdown-arrow"></div>
+
+                    <div class="dropdown-user-header">
+                        <div class="dropdown-user-avatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="dropdown-user-meta">
+                            <span class="dropdown-user-name" id="dropdownUserName">測試使用者</span>
+                            <span class="dropdown-user-badge">已認證會員</span>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-links">
+                        <a href="settings.html" class="dropdown-item">
+                            <i data-lucide="settings"></i>
+                            <span>設定</span>
+                        </a>
+                        <div class="dropdown-gap-divider"></div>
+                        <a href="javascript:void(0)" class="dropdown-item logout-link" onclick="openLogoutModal()">
+                            <i data-lucide="log-out"></i>
+                            <span>登出</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <div class="sidebar-logo-group">
+                <i data-lucide="layout-grid" class="sidebar-header-icon"></i>
+                <span class="sidebar-logo">系統選單</span>
+            </div>
+            <button class="close-sidebar-btn" id="closeSidebar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="home.html" class="sidebar-item">
+                <i data-lucide="clipboard-list" class="sidebar-icon"></i>
+                <span>系統介紹</span>
+            </a>
+            <a href="operation.html" class="sidebar-item">
+                <i data-lucide="book-open" class="sidebar-icon"></i>
+                <span>操作說明</span>
+            </a>
+            <a href="record.html" class="sidebar-item active">
+                <i data-lucide="history" class="sidebar-icon"></i>
+                <span>歷史紀錄</span>
+            </a>
+            <a href="translate.html" class="sidebar-item">
+                <i data-lucide="bot" class="sidebar-icon"></i>
+                <span>AI 智能助理</span>
+            </a>
+        </nav>
+        <div class="sidebar-user-footer">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="sidebar-user-details">
+                    <span class="sidebar-user-name">測試使用者</span>
+                    <span class="sidebar-user-role">已認證會員</span>
+                </div>
+            </div>
+            <a href="settings.html" class="sidebar-user-action" title="帳號設定">
+                <i data-lucide="settings"></i>
+            </a>
+        </div>
+    </aside>
+
+    <main class="content-container record-layout">
+        <!-- 左側搜尋與清單卡片 -->
+        <section class="record-sidebar">
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="searchInput" placeholder="輸入關鍵字查詢翻譯紀錄...">
+                </div>
+            </div>
+            <div class="record-list" id="recordList">
+                <!-- 由 JS 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- 右側內容檢視區 -->
+        <section class="record-main-view">
+            <div class="empty-view" id="emptyView">
+                <div class="empty-icon-box">
+                    <i data-lucide="message-square-dashed"></i>
+                </div>
+                <p>請從左側點選一筆手語翻譯紀錄以檢視對話細節</p>
+            </div>
+            
+            <div class="chat-detail-panel hidden" id="chatDetailPanel">
+                <div class="detail-header">
+                    <div class="detail-header-left">
+                        <h2 id="detailTitle">對話標題</h2>
+                        <span id="detailTime">2026/05/26 14:32</span>
+                    </div>
+                    <div class="detail-header-actions">
+                        <button class="action-btn-pill" id="exportCurrentBtn" title="匯出對話紀錄">
+                            <i data-lucide="download"></i> 匯出文字稿
+                        </button>
+                    </div>
+                </div>
+                <div class="detail-chat-area" id="detailChatArea">
+                    <!-- 對話氣泡動態生成 -->
+                </div>
+            </div>
+        </section>
+    </main>
+    <script src="avatar.js"></script>
+    <script src="record.js"></script>
+</body>
+</html>

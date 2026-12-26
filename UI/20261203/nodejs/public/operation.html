@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>操作說明 - 語手同行</title>
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="operation.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body>
+    <header class="top-navbar">
+        <button class="menu-toggle-btn" id="menuToggle" aria-label="選單">
+            <i data-lucide="menu"></i>
+        </button>
+        
+        <div class="navbar-center-title">語手同行</div>
+
+        <div class="navbar-right-group">
+            <a href="home.html" class="back-to-menu-btn" id="backToMenu">
+                <i data-lucide="home"></i> 回到首頁
+            </a>
+
+            <div class="user-menu-container">
+                <div class="user-avatar" id="userIcon" title="帳號選單">
+                    <i data-lucide="user"></i>
+                </div>
+
+                <div class="dropdown-menu" id="userDropdown">
+                    <div class="dropdown-arrow"></div>
+
+                    <div class="dropdown-user-header">
+                        <div class="dropdown-user-avatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="dropdown-user-meta">
+                            <span class="dropdown-user-name" id="dropdownUserName">測試使用者</span>
+                            <span class="dropdown-user-badge">已認證會員</span>
+                        </div>
+                    </div>
+
+                    <div class="dropdown-divider"></div>
+
+                    <div class="dropdown-links">
+                        <a href="settings.html" class="dropdown-item">
+                            <i data-lucide="settings"></i>
+                            <span>設定</span>
+                        </a>
+                        <div class="dropdown-gap-divider"></div>
+                        <a href="javascript:void(0)" class="dropdown-item logout-link" onclick="openLogoutModal()">
+                            <i data-lucide="log-out"></i>
+                            <span>登出</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="app-body-layout">
+        <!-- 側邊抽屜選單 -->
+        <aside class="sidebar-menu" id="sidebarMenu">
+            <div class="sidebar-header">
+                <div class="sidebar-logo-group">
+                    <i data-lucide="layout-grid" class="sidebar-header-icon"></i>
+                    <span class="sidebar-logo">系統選單</span>
+                </div>
+                <button class="close-sidebar-btn" id="closeSidebar">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="home.html" class="sidebar-item">
+                    <i data-lucide="clipboard-list" class="sidebar-icon"></i>
+                    <span>系統介紹</span>
+                </a>
+                <a href="operation.html" class="sidebar-item active">
+                    <i data-lucide="book-open" class="sidebar-icon"></i>
+                    <span>操作說明</span>
+                </a>
+                <a href="record.html" class="sidebar-item">
+                    <i data-lucide="history" class="sidebar-icon"></i>
+                    <span>歷史紀錄</span>
+                </a>
+                <a href="translate.html" class="sidebar-item">
+                    <i data-lucide="bot" class="sidebar-icon"></i>
+                    <span>AI 智能助理</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-user-footer">
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="sidebar-user-details">
+                        <span class="sidebar-user-name">測試使用者</span>
+                        <span class="sidebar-user-role">已認證會員</span>
+                    </div>
+                </div>
+                <a href="settings.html" class="sidebar-user-action" title="帳號設定">
+                    <i data-lucide="settings"></i>
+                </a>
+            </div>
+        </aside>
+
+        <!-- 主內容區域 -->
+        <main class="operation-container" id="mainContentWrapper">
+            <aside class="operation-toc">
+                <div class="toc-header">
+                    <div class="toc-title">
+                        <i data-lucide="bookmark"></i> 本頁大綱
+                    </div>
+                    <div class="toc-progress-wrapper">
+                        <div class="toc-progress-label">
+                            <span>步驟進度</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="toc-progress-bar">
+                            <div class="toc-progress-fill" id="progressFill"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <nav class="toc-nav">
+                    <a href="#step1" class="toc-item active" data-step="1">
+                        <span class="step-badge">1</span>
+                        <span class="step-text">開啟助理與權限</span>
+                    </a>
+                    <a href="#step2" class="toc-item" data-step="2">
+                        <span class="step-badge">2</span>
+                        <span class="step-text">即時語音錄製</span>
+                    </a>
+                    <a href="#step3" class="toc-item" data-step="3">
+                        <span class="step-badge">3</span>
+                        <span class="step-text">檢視與查詢紀錄</span>
+                    </a>
+                    <a href="#faq" class="toc-item toc-faq-header" data-step="4">
+                        <span class="step-badge faq-badge">?</span>
+                        <span class="step-text">常見問題 FAQ</span>
+                    </a>
+                </nav>
+            </aside>
+
+            <section class="operation-main-content">
+                <div class="content-inner-wrapper">
+                    <!-- 步驟一 -->
+                    <article id="step1" class="content-section">
+                        <div class="step-tag bg-cyan">STEP 01</div>
+                        <h2>開啟 AI 助理與硬體權限</h2>
+                        <p>點擊側邊選單的<strong>「AI 智能助理」</strong>進入工作站。首次進入時，瀏覽器會在左上角網址列旁跳出相機與麥克風權限請求，請點擊<strong>「允許」</strong>以開通串流功能。</p>
+                        
+                        <!-- 步驟一照片放置框 -->
+                        <div class="op-img-box">
+                            <img src="/pic/mic-cam-authorization.png" alt="開啟 AI 助理與權限說明截圖" class="preview-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="img-fallback annotated browser-mockup" style="display:none;">
+                                <div class="guide-marker marker-browser-prompt">
+                                    <span class="arrow-up-left">↖</span> ❶ 點擊此處「允許」
+                                </div>
+                                <div class="mockup-url-bar">
+                                    <span class="lock-icon">🔒</span> https://translatingapp.com
+                                </div>
+                                <div class="fallback-text">
+                                    <i data-lucide="camera"></i>
+                                    <span>【請放置照片於 /pic/mic-cam-authorization.png】</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <hr class="op-hr">
+
+                    <!-- 步驟二 -->
+                    <article id="step2" class="content-section">
+                        <div class="step-tag bg-yellow">STEP 02</div>
+                        <h2>即時語音錄製與訊息發送</h2>
+                        <p>在 AI 智能助理介面右側的聊天區中，點擊左側的<strong>麥克風按鈕</strong>即可啟動語音轉手語辨識；或直接在輸入框輸入文字並按送出鍵，3D 虛擬人將即時轉譯臺灣手語動作。</p>
+                        
+                        <!-- 步驟二照片放置框 -->
+                        <div class="op-img-box">
+                            <img src="/pic/input-explain.png" alt="即時語音錄製與訊息發送說明截圖" class="preview-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="img-fallback annotated" style="display:none;">
+                                <div class="guide-marker marker-bottom-input">
+                                    <span class="arrow-down">↓</span> ❷ 點擊錄音 / 送出
+                                </div>
+                                <div class="fallback-text">
+                                    <i data-lucide="mic"></i>
+                                    <span>【請放置照片於 /pic/input-explain.png】</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <hr class="op-hr">
+
+                    <!-- 步驟三 -->
+                    <article id="step3" class="content-section">
+                        <div class="step-tag bg-purple">STEP 03</div>
+                        <h2>檢視與查詢歷史紀錄</h2>
+                        <p>進入<strong>「歷史紀錄」</strong>分頁，可利用頂部搜尋列依關鍵字即時篩選對話，點選列表中的紀錄即可在右側檢視完整的雙向翻譯對話氣泡。</p>
+                        
+                        <!-- 步驟三照片放置框 -->
+                        <div class="op-img-box">
+                            <img src="/pic/history-query.png" alt="檢視與查詢歷史紀錄說明截圖" class="preview-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                            <div class="img-fallback annotated" style="display:none;">
+                                <div class="guide-marker marker-left-list">
+                                    <span class="arrow-left">←</span> ❸ 點選紀錄條目
+                                </div>
+                                <div class="fallback-text">
+                                    <i data-lucide="search"></i>
+                                    <span>【請放置照片於 /pic/history-query.png】</span>
+                                </div>
+                            </div>
+                        </div>
+                    </article>
+
+                    <hr class="op-hr">
+
+                    <!-- FAQ 常見問題 -->
+                    <article id="faq" class="content-section">
+                        <h2 class="faq-main-title">💡 常見問題 FAQ</h2>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q1：不小心按到「封鎖/拒絕」鏡頭或麥克風權限怎麼辦？</div>
+                            <div class="faq-a">
+                                請點擊瀏覽器最上方網址列左側的<strong>「鎖頭」圖示</strong>，將「相機」與「麥克風」重新改為<strong>「允許」</strong>，完成後重新整理網頁即可恢復。
+                            </div>
+                        </div>
+                        
+                        <div class="faq-item">
+                            <div class="faq-q">Q2：按下 Enter 鍵沒有發送訊息，而是直接換行？</div>
+                            <div class="faq-a">請至個人選單進入<strong>「設定」</strong>，確認偏好設定中的<strong>「快捷發送訊息」</strong>開關設定。</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q3：錄音完畢後，語音檔儲存在哪裡？</div>
+                            <div class="faq-a">點擊停止錄音後，系統會自動生成標準 WebM 音訊檔並透過 API 傳送至後端進行 Whisper 辨識。</div>
+                        </div>
+
+                        <div class="faq-item">
+                            <div class="faq-q">Q4：虛擬人無法演示手語動作時該怎麼辦？</div>
+                            <div class="faq-a">請確認輸入的文字屬於系統支援的手語詞彙；若使用語音錄製，請靠近麥克風並確保收音無背景雜訊干擾。</div>
+                        </div>
+                    </article>
+
+                    <!-- 底部留白佔位區塊 -->
+                    <div style="height: 200px; width: 100%; flex-shrink: 0;"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 操作說明圖片放大檢視 -->
+    <div id="imageModal" class="img-modal" aria-hidden="true">
+        <span class="close-btn" id="closeModalBtn" role="button" tabindex="0" aria-label="關閉圖片">&times;</span>
+        <img class="modal-content" id="fullImg" alt="放大圖片檢視">
+    </div>
+
+    <script src="avatar.js"></script>
+    <script src="operation.js"></script>
+</body>
+</html>

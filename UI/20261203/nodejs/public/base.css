@@ -1,0 +1,96 @@
+/* ========== 全站基礎變數 ========== */
+:root {
+    --primary: #007bff;
+    --primary-light: #e6f0ff;
+    --danger: #ea4335;
+    --bg: #f4f6f8;
+    --border: #e0e0e0;
+    --text-main: #333;
+    --text-sub: #777;
+}
+
+body {
+    margin: 0;
+    font-family: 'Noto Sans TC', sans-serif;
+    background-color: var(--bg);
+    color: var(--text-main);
+}
+
+/* 通用連結重置 */
+a {
+    text-decoration: none;
+    color: inherit;
+}
+/* 統一通知與確認彈窗：沿用翻譯頁面的黃標題、白色內容與黑色硬陰影 */
+.app-notice-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 12000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(3px);
+}
+
+.app-notice-box {
+    width: min(440px, 100%);
+    overflow: hidden;
+    background: #ffffff;
+    border: 3px solid #000000;
+    box-shadow: 8px 8px 0 #000000;
+    animation: appNoticePop 0.18s ease-out;
+}
+
+@keyframes appNoticePop {
+    from { opacity: 0; transform: scale(0.92); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.app-notice-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    color: #000000;
+    background: #ffde4d;
+    border-bottom: 2.5px solid #000000;
+    font-size: 1.05rem;
+    font-weight: 900;
+}
+
+.app-notice-header svg { width: 20px; height: 20px; stroke-width: 2.5; }
+
+.app-notice-body {
+    padding: 24px 20px;
+    color: #444444;
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.6;
+    white-space: pre-wrap;
+}
+
+.app-notice-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 14px 20px 20px;
+}
+
+.app-notice-btn {
+    border: 2px solid #000000;
+    border-radius: 6px;
+    padding: 8px 16px;
+    box-shadow: 2px 2px 0 #000000;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 900;
+    transition: all 0.1s ease;
+}
+
+.app-notice-btn:hover { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 #000000; }
+.app-notice-btn:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #000000; }
+.app-notice-btn.cancel { color: #000000; background: #ffffff; }
+.app-notice-btn.confirm { color: #ffffff; background: #ff4d4d; }
+.app-notice-btn.confirm:hover { background: #ff3333; }

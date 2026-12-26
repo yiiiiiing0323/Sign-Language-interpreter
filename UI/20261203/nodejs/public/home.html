@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首頁 - 語手同行</title>
+    <link rel="stylesheet" href="home.css">
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="components.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body>
+    <!-- 歡迎導引彈窗 -->
+    <div class="modal-overlay" id="welcomeModal">
+        <div class="spotlight-guide spotlight-left">
+            <span class="spotlight-pulse"></span>
+            <div class="spotlight-tag">
+                <i data-lucide="arrow-up-left"></i> 功能選單
+            </div>
+        </div>
+        <div class="spotlight-guide spotlight-right">
+            <span class="spotlight-pulse"></span>
+            <div class="spotlight-tag">
+                個人設定與登出 <i data-lucide="arrow-up-right"></i>
+            </div>
+        </div>
+
+        <div class="welcome-box">
+            <div class="welcome-header bg-positive-cyan">
+                <div class="welcome-header-title">
+                    <i data-lucide="sparkles"></i>
+                    <span>新手導覽與系統說明</span>
+                </div>
+                <span class="welcome-header-tag">首次啟用</span>
+            </div>
+
+            <div class="welcome-body">
+                <p class="welcome-title">歡迎使用 語手同行！</p>
+                
+                <div class="notice-content">
+                    <p class="notice-intro">本平台提供 AI 臺灣手語即時雙向翻譯服務，請留意頂部主要操作區域：</p>
+                    <div class="guide-keypoints">
+                        <div class="guide-point-row">
+                            <span class="key-icon-badge"><i data-lucide="menu"></i></span>
+                            <div class="key-text">
+                                <strong>左上角選單：</strong>隨時切換「操作說明」、「歷史紀錄」與「AI 智能助理」。
+                            </div>
+                        </div>
+                        <div class="guide-point-row">
+                            <span class="key-icon-badge"><i data-lucide="user"></i></span>
+                            <div class="key-text">
+                                <strong>右上角頭像：</strong>管理個人帳號設定或安全登出工作階段。
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="guide-more-link">
+                        <i data-lucide="book-open"></i>
+                        <span>需要詳細指引嗎？可先閱讀完整 <a href="operation.html">操作說明專區</a>。</span>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <label class="confirm-checkbox-label">
+                        <input type="checkbox" id="readConfirmCheck">
+                        <span class="custom-checkbox"></span>
+                        <span class="checkbox-text">我已了解上述操作入口位置</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="welcome-footer">
+                <label class="sub-checkbox-label">
+                        <input type="checkbox" id="dontShowAgainCheck">
+                        <span class="custom-checkbox small"></span>
+                        <span class="checkbox-subtext">下次登入時不再自動彈出此導覽</span>
+                </label>
+
+                <button id="enterSystemBtn" class="btn-enter" disabled>
+                    <span>進入系統</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 頂部導覽列：已移除回到首頁按鈕，強化右上角下拉選單 -->
+    <header class="top-navbar">
+        <button class="menu-toggle-btn" id="menuToggle" aria-label="選單">
+            <i data-lucide="menu"></i>
+        </button>
+        
+        <div class="navbar-center-title">語手同行</div>
+
+        <div class="navbar-right-group">
+            <div class="user-menu-container">
+                <div class="user-avatar" id="userIcon" title="使用者帳號選單">
+                    <i data-lucide="user"></i>
+                </div>
+                
+                <!-- ⭐ 升級版帶三角形指針與使用者資訊之個人下拉選單 -->
+                <div class="dropdown-menu" id="userDropdown">
+                    <div class="dropdown-arrow"></div>
+                    
+                    <!-- 1. 使用者資訊識別卡 -->
+                    <div class="dropdown-user-header">
+                        <div class="dropdown-user-avatar">
+                            <i data-lucide="user"></i>
+                        </div>
+                        <div class="dropdown-user-meta">
+                            <span class="dropdown-user-name" id="dropdownUserName">測試使用者</span>
+                            <span class="dropdown-user-badge">已認證會員</span>
+                        </div>
+                    </div>
+                    
+                    <div class="dropdown-divider"></div>
+
+                    <!-- 2. 操作項目列表 -->
+                    <div class="dropdown-links">
+                        <a href="settings.html" class="dropdown-item">
+                            <i data-lucide="settings"></i>
+                            <span>設定</span>
+                        </a>
+                        <div class="dropdown-gap-divider"></div>
+                        <a href="javascript:void(0)" class="dropdown-item logout-link" id="logoutMenuBtn">
+                            <i data-lucide="log-out"></i>
+                            <span>登出</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <aside class="sidebar-menu" id="sidebarMenu">
+        <div class="sidebar-header">
+            <div class="sidebar-logo-group">
+                <i data-lucide="layout-grid" class="sidebar-header-icon"></i>
+                <span class="sidebar-logo">系統選單</span>
+            </div>
+            <button class="close-sidebar-btn" id="closeSidebar">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="home.html" class="sidebar-item active">
+                <i data-lucide="clipboard-list" class="sidebar-icon"></i>
+                <span>系統介紹</span>
+            </a>
+            <a href="operation.html" class="sidebar-item">
+                <i data-lucide="book-open" class="sidebar-icon"></i>
+                <span>操作說明</span>
+            </a>
+            <a href="record.html" class="sidebar-item">
+                <i data-lucide="history" class="sidebar-icon"></i>
+                <span>歷史紀錄</span>
+            </a>
+            <a href="translate.html" class="sidebar-item">
+                <i data-lucide="bot" class="sidebar-icon"></i>
+                <span>AI 智能助理</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-user-footer">
+            <div class="sidebar-user-info">
+                <div class="sidebar-user-avatar">
+                    <i data-lucide="user"></i>
+                </div>
+                <div class="sidebar-user-details">
+                    <span class="sidebar-user-name">測試使用者</span>
+                    <span class="sidebar-user-role">已認證會員</span>
+                </div>
+            </div>
+            <a href="settings.html" class="sidebar-user-action" title="帳號設定">
+                <i data-lucide="settings"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- 右側浮動章節快速導覽 -->
+    <nav class="floating-anchor-nav" id="floatingNav">
+        <a href="#intro" class="anchor-dot active" title="系統介紹">
+            <span class="anchor-label">系統介紹</span>
+        </a>
+        <a href="#background" class="anchor-dot" title="開發背景">
+            <span class="anchor-label">開發背景</span>
+        </a>
+        <a href="#motivation" class="anchor-dot" title="開發動機">
+            <span class="anchor-label">開發動機</span>
+        </a>
+        <a href="#features" class="anchor-dot" title="特色創新">
+            <span class="anchor-label">特色創新</span>
+        </a>
+    </nav>
+
+    <main class="content-container">
+        <!-- 區塊 1：系統介紹 -->
+        <section class="intro-card" id="intro">
+            <div class="card-header bg-focus-cyan">
+                <h2>📋 系統介紹</h2>
+            </div>
+            <div class="card-body">
+                <div class="text-content">
+                    <p>本系統是一款專為無障礙溝通打造的 <strong>AI 臺灣手語即時雙向翻譯服務平台</strong>。透過先進的前端影像串流與 3D 虛擬人（AI Agent）互動技術，系統能打破「臺灣手語使用者」與「非手語使用者」之間的溝通界線。</p>
+                    <p>非手語使用者只需透過語音或文字輸入，系統即可即時驅動 3D 虛擬人流暢產生出對應的臺灣手語動作；手語使用者亦能透過鏡頭反向表達，實現低延遲的雙向對話。</p>
+                    
+                    <div class="cta-wrapper">
+                        <a href="translate.html" class="cta-start-btn">
+                            <span>立即體驗即時雙向翻譯</span>
+                            <i data-lucide="arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="image-content">
+                    <div class="img-preview-card">
+                        <div class="mockup-screen-header">
+                            <span class="screen-tab"><i data-lucide="camera"></i> 你的鏡頭畫面</span>
+                            <span class="screen-tab active"><i data-lucide="bot"></i> 3D 虛擬人</span>
+                            <span class="screen-tab"><i data-lucide="message-square"></i> 翻譯訊息欄</span>
+                        </div>
+                        <div class="img-placeholder">
+                            <img class="preview-img" src="/pic/sys-main-feature.png" alt="系統主介面三欄位對照示意圖">
+                        </div>
+                        <div class="info-badges-list">
+                            <span class="text-badge"><i data-lucide="video"></i> 視訊手語辨識</span>
+                            <span class="text-badge-divider">•</span>
+                            <span class="text-badge"><i data-lucide="sparkles"></i> 3D 手語虛擬人</span>
+                            <span class="text-badge-divider">•</span>
+                            <span class="text-badge"><i data-lucide="history"></i> 雙向文字紀錄</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 2：開發背景 -->
+        <section class="intro-card alt-layout" id="background">
+            <div class="card-header bg-subtle-slate">
+                <h2>🌐 開發背景</h2>
+            </div>
+            <div class="card-body">
+                <div class="text-content">
+                    <ul class="clean-bullet-list">
+                        <li>
+                            <strong>資源匱乏現況：</strong>
+                            現行全球無障礙 AI 模型多聚焦於美國手語（ASL），對於<strong>臺灣本土手語（TSL）</strong>的數位資源、語料庫與公眾無障礙設施仍極度匱乏。
+                        </li>
+                        <li>
+                            <strong>公共場所溝通困境：</strong>
+                            手語族群於醫院、臨櫃辦事處與交通樞紐時常遭遇<strong>即時溝通障礙</strong>，多數情境下缺乏專業手語翻譯員即時陪同。
+                        </li>
+                        <li>
+                            <strong>走向語言平權與數位包容：</strong>
+                            手語為具備獨立語法與文化思維之語言，不應單向要求聽障者妥協於文字或口語，推動尊重母語的雙向科技是數位平權的關鍵一步。
+                        </li>
+                    </ul>
+                </div>
+                <div class="image-content">
+                    <div class="img-placeholder">
+                        <img class="preview-img" src="/pic/sys-background.jpg" alt="公共臨櫃無障礙手語溝通現況示意圖">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 3：開發動機 -->
+        <section class="intro-card" id="motivation">
+            <div class="card-header bg-subtle-slate">
+                <h2>🎯 開發動機</h2>
+            </div>
+            <div class="card-body">
+                <div class="text-content">
+                    <div class="quote-banner">
+                        <p class="quote-text">「我們不該要求少數群體單向適應多數人的語言，而是我們也應該努力用他們的語言與他們溝通。」</p>
+                    </div>
+                    <ul class="clean-bullet-list">
+                        <li>
+                            <strong>消除公共溝通焦慮：</strong>
+                            打造即開即用的網頁端轉譯站，讓手語族群出門在外能自主獲取服務，免除對話阻滯帶來的緊張感。
+                        </li>
+                        <li>
+                            <strong>零門檻大眾交流：</strong>
+                            免去複雜硬體安裝，一般民眾與公務櫃檯僅需一般瀏覽器即能與手語使用者自然互動。
+                        </li>
+                    </ul>
+                </div>
+                <div class="image-content">
+                    <div class="img-placeholder">
+                        <img class="preview-img" src="/pic/sys-motivation.webp" alt="跨越感官與語言界線雙向交流示意圖">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 區塊 4：特色與創新性 -->
+        <section class="intro-card alt-layout" id="features">
+            <div class="card-header bg-subtle-slate">
+                <h2>🚀 特色與創新性</h2>
+            </div>
+            <div class="card-body">
+                <div class="text-content">
+                    <ul class="clean-bullet-list">
+                        <li>
+                            <strong>3D 虛擬人即時手語轉譯：</strong>
+                            輸入語音或文字後，AI 解析語意即刻帶動 3D 虛擬角色進行流暢之臺灣手語動作演示，具備高度視覺親和力。
+                        </li>
+                        <li>
+                            <strong>雙向即時串流機制：</strong>
+                            整合手語影像辨識端與語音合成端，實現低延遲、對話式雙向無縫互通。
+                        </li>
+                        <li>
+                            <strong>臺灣手語本土化知識庫：</strong>
+                            專注於臺灣手語（TSL）詞彙與日常衛教、公共服務知識，縮短資訊落差。
+                        </li>
+                        <li>
+                            <strong>極簡輕量化跨平台部署：</strong>
+                            純 Web 技術架構，免下載專用軟體或感測設備，各類臨櫃與行動端皆可迅速接入。
+                        </li>
+                    </ul>
+                </div>
+                <div class="image-content">
+                    <div class="img-placeholder">
+                        <img class="preview-img" src="/pic/sys-special.png" alt="3D虛擬人打招呼手語動作演示">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 頁尾結尾 CTA -->
+        <section class="footer-cta-card">
+            <div class="footer-cta-content">
+                <h3>準備好體驗無障礙溝通了嗎？</h3>
+                <p>無需安裝任何額外外掛，立即啟動 AI 智能助理開始雙向手語對話。</p>
+            </div>
+            <a href="translate.html" class="footer-cta-btn">
+                <span>啟動 AI 智能助理</span>
+                <i data-lucide="arrow-right"></i>
+            </a>
+        </section>
+
+        <!-- 圖片燈箱 -->
+        <div id="imageModal" class="img-modal">
+            <span class="close-btn" id="closeModalBtn">&times;</span>
+            <img class="modal-content" id="fullImg" alt="放大圖片檢視">
+        </div>
+
+        <!-- ⭐ 登出二次確認彈窗 -->
+        <div class="modal-overlay" id="logoutConfirmModal">
+            <div class="confirm-modal-box">
+                <div class="confirm-header">
+                    <i data-lucide="alert-triangle"></i>
+                    <span>登出確認</span>
+                </div>
+                <div class="confirm-body">
+                    <h3>確定要登出系統嗎？</h3>
+                    <p>登出後將返回首頁登入畫面，未儲存的暫存資料將會清除。</p>
+                </div>
+                <div class="confirm-footer">
+                    <button class="btn-cancel" id="cancelLogoutBtn">取消</button>
+                    <button class="btn-confirm-exit" id="confirmLogoutBtn">確認登出</button>
+                </div>
+            </div>
+        </div>
+    </main>
+    <script src="avatar.js"></script>
+    <script src="home.js"></script>
+</body>
+</html>

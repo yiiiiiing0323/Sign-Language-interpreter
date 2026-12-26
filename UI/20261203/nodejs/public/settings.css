@@ -1,0 +1,675 @@
+/* =========================================================================
+   系統設定頁專用樣式 (Neubrutalism 風格 + 表單驗證與頭像結構修正)
+   ========================================================================= */
+
+/* --- 1. 頂部導覽列按鈕群 --- */
+.navbar-left-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* 返回按鈕 */
+.nav-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ffffff;
+    border: 2.5px solid #000000;
+    color: #000000;
+    font-size: 0.9rem;
+    font-weight: 900;
+    padding: 7px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: 2.5px 2.5px 0px #000000;
+    transition: all 0.12s ease;
+    user-select: none;
+}
+
+.nav-back-btn svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 2.5;
+}
+
+.nav-back-btn:hover {
+    background: #00ffcc;
+    transform: translate(-1px, -1px);
+    box-shadow: 3.5px 3.5px 0px #000000;
+}
+
+.nav-back-btn:active {
+    transform: translate(1px, 1px);
+    box-shadow: 1px 1px 0px #000000;
+}
+
+/* ⭐ 修復右上角頭像圖示與文字堆疊擠壓 Bug */
+.user-avatar {
+    width: 44px;
+    height: 44px;
+    border: 2.5px solid #000000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background-color: #ffffff;
+    box-shadow: 3px 3px 0px #000000;
+    position: relative;
+    overflow: hidden !important;
+    padding: 0 !important;
+    box-sizing: border-box;
+    flex-shrink: 0;
+}
+
+.user-avatar img.avatar-preview-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.user-avatar .avatar-icon-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+}
+
+.user-avatar .avatar-icon-wrap svg {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.5;
+    color: #000000;
+}
+
+/* 隱藏原生破圖標籤與溢出文字 */
+.hidden {
+    display: none !important;
+}
+
+/* --- 2. 佈局容器與主卡片 --- */
+.content-container {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 100vw !important;
+    height: calc(100vh - 72px) !important;
+    min-height: 0 !important;
+    padding: 24px !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+}
+
+.settings-layout {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    justify-content: flex-start !important;
+    max-width: 1160px;
+    width: 100% !important;
+    height: 100% !important;
+    border: 3px solid #000000;
+    background: #ffffff;
+    box-shadow: 8px 8px 0px #000000;
+    overflow: hidden;
+    box-sizing: border-box !important;
+}
+
+/* 左側 Tabs 分頁欄 */
+.settings-tabs {
+    width: 240px;
+    height: 100% !important;
+    background: #f8f9fa;
+    border-right: 3px solid #000000;
+    padding: 28px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box !important;
+    flex-shrink: 0;
+}
+
+.tab-btn {
+    background: none;
+    border: 2px solid transparent;
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #000000;
+    transition: all 0.15s ease;
+}
+
+.tab-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke-width: 2.2;
+    color: #000000;
+}
+
+.tab-btn:hover:not(.active) {
+    background: #eeeeee;
+    border-color: #000000;
+    transform: translate(-1px, -1px);
+    box-shadow: 2px 2px 0px #000000;
+}
+
+.tab-btn.active {
+    background: #000000;
+    color: #ffffff;
+    border-color: #000000;
+    box-shadow: 3px 3px 0px #00ffff;
+}
+
+.tab-btn.active svg {
+    color: #ffffff;
+}
+
+/* 右側主面板區塊 */
+.settings-panels {
+    flex: 1;
+    height: 100% !important;
+    padding: 36px 44px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-sizing: border-box !important;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.tab-panel {
+    display: none;
+    flex-direction: column;
+    height: calc(100% - 70px);
+    overflow-y: auto;
+    padding-bottom: 20px;
+    box-sizing: border-box !important;
+}
+
+.tab-panel.active {
+    display: flex;
+}
+
+.tab-panel h2 {
+    margin: 0 0 4px 0;
+    font-size: 1.6rem;
+    font-weight: 900;
+}
+
+.panel-desc {
+    font-size: 0.88rem;
+    color: #666666;
+    margin: 0 0 16px 0;
+    font-weight: 700;
+}
+
+hr {
+    border: none;
+    border-top: 2.5px solid #000000;
+    margin-bottom: 24px;
+}
+
+/* 個人資料面板：雙欄格線排版 */
+.profile-layout-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 36px;
+    align-items: flex-start;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.form-label {
+    font-weight: 900;
+    font-size: 0.95rem;
+    color: #000000;
+}
+
+.form-input {
+    border: 2px solid #000000;
+    padding: 11px 14px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    outline: none;
+    border-radius: 6px;
+    box-sizing: border-box;
+    background: #ffffff;
+    transition: all 0.15s ease;
+}
+
+.form-input:focus {
+    box-shadow: 3px 3px 0px #00ffcc;
+}
+
+.form-group.has-error .form-input {
+    border-color: #d90429 !important;
+    background: #fff5f5;
+    box-shadow: 3px 3px 0px #d90429 !important;
+}
+
+.form-error-msg {
+    display: none;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #d90429;
+    margin-top: 2px;
+}
+
+.form-group.has-error .form-error-msg {
+    display: block;
+}
+
+/* 電子郵件唯讀帶鎖頭標示 */
+.locked-input-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.form-input.disabled {
+    background: #f1f5f9 !important;
+    color: #475569 !important;
+    cursor: not-allowed;
+    padding-right: 40px;
+    border-color: #000000;
+}
+
+.lock-indicator {
+    position: absolute;
+    right: 14px;
+    color: #475569;
+    display: flex;
+    align-items: center;
+}
+
+.lock-indicator svg {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.5;
+}
+
+/* 說明資訊標籤 */
+.field-info-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #f8f9fa;
+    border: 1.5px solid #000000;
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #444444;
+    margin-top: 4px;
+}
+
+.field-info-badge svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+    color: #000000;
+    flex-shrink: 0;
+}
+
+/* =========================================================================
+   ⭐ 個人大頭貼預覽卡 (徹底修復「切半顏色怪異」問題)
+   ========================================================================= */
+.avatar-upload-card {
+    border: 2.5px solid #000000;
+    border-radius: 8px;
+    background: #f8f9fa;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 4px 4px 0px #000000;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* 上傳錯誤時震動紅框反饋 */
+.avatar-upload-card.upload-error {
+    border-color: #d90429 !important;
+    box-shadow: 4px 4px 0px #d90429 !important;
+    animation: shakeCard 0.3s ease;
+}
+
+@keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}
+
+/* 乾淨、整體的單色預設大頭貼圓圈 */
+.avatar-display-box {
+    width: 104px;
+    height: 104px;
+    border-radius: 50%;
+    border: 3px solid #000000;
+    background: #00ffcc; /* 統一採用品牌青色底 */
+    box-shadow: 3px 3px 0px #000000;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.avatar-display-box img.avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.avatar-solid-fallback {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+}
+
+.avatar-solid-fallback svg {
+    width: 48px;
+    height: 48px;
+    stroke-width: 2.2;
+}
+
+.avatar-action-btns {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+}
+
+.btn-avatar-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #ffffff;
+    border: 2px solid #000000;
+    padding: 8px 18px;
+    font-size: 0.88rem;
+    font-weight: 900;
+    border-radius: 6px;
+    box-shadow: 2.5px 2.5px 0px #000000;
+    cursor: pointer;
+    transition: all 0.12s ease;
+}
+
+.btn-avatar-upload svg {
+    width: 15px;
+    height: 15px;
+    stroke-width: 2.5;
+}
+
+.btn-avatar-upload:hover {
+    background: #00ffff;
+    transform: translate(-1px, -1px);
+    box-shadow: 3.5px 3.5px 0px #000000;
+}
+
+.avatar-size-tip {
+    font-size: 0.75rem;
+    color: #666666;
+    font-weight: 700;
+    text-align: center;
+}
+
+.avatar-error-tip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.78rem;
+    color: #d90429;
+    font-weight: 800;
+    text-align: center;
+}
+
+.avatar-error-tip svg {
+    width: 14px;
+    height: 14px;
+    stroke-width: 2.5;
+}
+
+/* 偏好設定橫列清單 */
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    padding: 16px 20px;
+    border: 2.5px solid #000000;
+    margin-bottom: 14px;
+    border-radius: 6px;
+    box-shadow: 3px 3px 0px #000000;
+}
+
+.setting-row.disabled-row {
+    opacity: 0.6;
+    background: #f8f9fa;
+}
+
+.setting-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.setting-label {
+    font-weight: 900;
+    font-size: 0.95rem;
+}
+
+.setting-hint {
+    font-size: 0.8rem;
+    color: #666666;
+    font-weight: 700;
+}
+
+/* Switch 滑塊 */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+.slider {
+    position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #fff; border: 2px solid #000; transition: .2s; border-radius: 24px;
+}
+.slider:before {
+    position: absolute; content: ""; height: 14px; width: 14px; left: 3px; bottom: 3px;
+    background-color: #000; transition: .2s; border-radius: 50%;
+}
+input:checked + .slider { background-color: #00ffcc; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+/* 底部儲存動作欄 */
+.settings-action-bar {
+    position: absolute;
+    bottom: 24px;
+    right: 44px;
+    left: 44px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #ffffff;
+    border-top: 2px solid #000000;
+    padding-top: 16px;
+}
+
+.unsaved-status-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #d90429;
+}
+
+.unsaved-status-indicator.active {
+    display: inline-flex;
+}
+
+.dot-pulse {
+    width: 8px;
+    height: 8px;
+    background: #d90429;
+    border-radius: 50%;
+    animation: pulseDot 1s infinite alternate;
+}
+
+@keyframes pulseDot {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    100% { transform: scale(1.3); opacity: 1; }
+}
+
+.btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 26px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    border-radius: 6px;
+    border: 2.5px solid #000000;
+    cursor: pointer;
+    box-shadow: 4px 4px 0px #000000;
+    transition: all 0.15s ease;
+    background: #00ffcc;
+    color: #000000;
+    margin-left: auto;
+}
+
+.btn-save svg {
+    width: 17px;
+    height: 17px;
+    stroke-width: 3;
+}
+
+.btn-save:hover:not(:disabled) {
+    background: #00e6b8;
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px #000000;
+}
+
+.btn-save:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px #000000;
+}
+
+.btn-save:disabled {
+    background: #e2e8f0 !important;
+    color: #94a3b8 !important;
+    border-color: #94a3b8 !important;
+    cursor: not-allowed !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+/* 儲存成功 Toast */
+.toast-notification {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: #ffde4d;
+    color: #000000;
+    border: 2.5px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    padding: 12px 20px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 0.92rem;
+    z-index: 9999;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: transform 0.25s cubic-bezier(0.1, 0.9, 0.2, 1), opacity 0.25s ease;
+    pointer-events: none;
+}
+
+.toast-notification.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.toast-notification svg {
+    width: 20px;
+    height: 20px;
+    color: #000000;
+    stroke-width: 2.5;
+}
+
+/* 密碼欄位 + 顯示/隱藏按鈕 */
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.password-field .form-input {
+    width: 100%;
+    padding-right: 52px;   /* 預留右側空間，避免文字被眼睛蓋住 */
+}
+
+.password-field .toggle-password {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: #475569;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.password-field .toggle-password:hover {
+    color: #000000;
+}
+
+.password-field .toggle-password:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 1px;
+}
+
+.password-field .toggle-password svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2.5;
+    pointer-events: none;
+}
+
+/* 預設顯示「眼睛」，切換後顯示「眼睛斜線」 */
+.password-field .toggle-password .icon-hide { display: none; }
+.password-field .toggle-password.is-visible .icon-show { display: none; }
+.password-field .toggle-password.is-visible .icon-hide { display: block; }

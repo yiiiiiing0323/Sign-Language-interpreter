@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>建立新帳號 - 語手同行</title>
+    <link rel="stylesheet" href="base.css">
+    <link rel="stylesheet" href="components.css">
+    <link rel="stylesheet" href="auth.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="notification.js"></script>
+</head>
+<body class="auth-page">
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-badge-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 11V6a2 2 0 0 0-4 0v4"/>
+                        <path d="M14 10V4a2 2 0 0 0-4 0v6"/>
+                        <path d="M10 10.5V6a2 2 0 0 0-4 0v8"/>
+                        <path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>
+                    </svg>
+                </div>
+                <span class="brand-text">語手同行</span>
+            </div>
+
+            <h1 class="auth-title">建立新帳號</h1>
+            <p class="auth-subtitle">加入系統以開始使用所有 AI 智能雙向翻譯工具</p>
+
+            <form id="registerForm" class="auth-form">
+                <div class="form-group" id="regEmailGroup">
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="mail"></i>
+                        <input type="email" id="regEmail" class="auth-input" placeholder="電子郵件地址" required>
+                    </div>
+                    <span class="auth-error-msg" id="regEmailError">請輸入格式正確的電子郵件</span>
+                </div>
+
+                <div class="form-group" id="regPasswordGroup">
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="lock"></i>
+                        <input type="password" id="regPassword" class="auth-input" placeholder="設定密碼 (至少 6 碼)" required minlength="6">
+                        <button type="button" class="toggle-password" data-target="regPassword" aria-label="顯示密碼" aria-pressed="false">
+                            <i data-lucide="eye" class="icon-show"></i>
+                            <i data-lucide="eye-off" class="icon-hide"></i>
+                        </button>
+                    </div>
+                    <!-- 密碼強度回饋條 -->
+                    <div class="pwd-strength-container" id="strengthContainer">
+                        <div class="strength-bar-bg">
+                            <div class="strength-bar-fill" id="strengthFill"></div>
+                        </div>
+                        <span class="strength-text" id="strengthText">密碼強度：太弱</span>
+                    </div>
+                    <span class="auth-error-msg" id="regPasswordError">密碼長度須至少為 6 個字元</span>
+                </div>
+
+                <div class="form-group" id="regConfirmPwdGroup">
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="shield-check"></i>
+                        <input type="password" id="regConfirmPassword" class="auth-input" placeholder="再次確認密碼" required>
+                        <button type="button" class="toggle-password" data-target="regConfirmPassword" aria-label="顯示密碼" aria-pressed="false">
+                            <i data-lucide="eye" class="icon-show"></i>
+                            <i data-lucide="eye-off" class="icon-hide"></i>
+                        </button>
+                    </div>
+                    <span class="auth-error-msg" id="confirmPwdError">兩次輸入的密碼不一致</span>
+                </div>
+
+                <button type="submit" class="btn-auth-primary" id="registerSubmitBtn">
+                    <span>確認建立帳號</span>
+                    <i data-lucide="arrow-right"></i>
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                <span class="footer-tip-text">已經有帳號了嗎？</span>
+                <a href="login.html" class="link-primary-strong">返回登入</a>
+            </div>
+        </div>
+    </main>
+
+    <script src="register.js"></script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+{
+  "生氣_A": [
+    "Fcl_ALL_Angry"
+  ],
+  "生氣": [
+    "Fcl_ALL_Angry"
+  ],
+  "快樂": [
+    "Fcl_ALL_Joy"
+  ],
+  "難過": [
+    "Fcl_ALL_Sorrow"
+  ],
+  "熱": [
+    "Fcl_BRW_Angry",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Large",
+    "Fcl_MTH_I"
+  ],
+  "冷": [
+    "Fcl_BRW_Sorrow",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Angry"
+  ],
+  "多_A": [
+    "Fcl_MTH_U"
+  ],
+  "多": [
+    "Fcl_MTH_U"
+  ],
+  "累": [
+    "Fcl_BRW_Sorrow",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Large",
+    "Fcl_MTH_Angry"
+  ],
+  "偷看_A": [
+    "Fcl_MTH_Large",
+    "Fcl_MTH_Angry"
+  ],
+  "偷看": [
+    "Fcl_MTH_Large",
+    "Fcl_MTH_Angry"
+  ],
+  "去_A": [
+    "Fcl_MTH_U"
+  ],
+  "去": [
+    "Fcl_MTH_U"
+  ],
+  "來": [
+    "Fcl_MTH_Fun"
+  ],
+  "說話_A": [
+    "Fcl_MTH_Small",
+    "Fcl_MTH_Surprised"
+  ],
+  "說話": [
+    "Fcl_MTH_Small",
+    "Fcl_MTH_Surprised"
+  ],
+  "痛": [
+    "Fcl_BRW_Sorrow",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Small",
+    "Fcl_MTH_Surprised"
+  ],
+  "疼": [
+    "Fcl_BRW_Sorrow",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Small",
+    "Fcl_MTH_Surprised"
+  ],
+  "一樣": [
+    "Fcl_MTH_Fun"
+  ],
+  "不一樣": [
+    "Fcl_MTH_Angry"
+  ],
+  "不同": [
+    "Fcl_MTH_Angry"
+  ],
+  "孤獨_A": [
+    "Fcl_BRW_Sorrow",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Angry"
+  ],
+  "孤獨": [
+    "Fcl_BRW_Sorrow",
+    "Fcl_EYE_Sorrow",
+    "Fcl_MTH_Angry"
+  ],
+  "小心": [
+    "Fcl_BRW_Angry",
+    "Fcl_MTH_Large",
+    "Fcl_MTH_Angry",
+    "Fcl_MTH_Up"
+  ],
+  "注意": [
+    "Fcl_BRW_Angry",
+    "Fcl_MTH_Large",
+    "Fcl_MTH_Angry",
+    "Fcl_MTH_Up"
+  ],
+  "機車": [
+    "Fcl_MTH_U"
+  ],
+  "摩托車": [
+    "Fcl_MTH_U"
+  ],
+  "想": [
+    "Fcl_BRW_Angry",
+    "Fcl_BRW_Fun",
+    "Fcl_EYE_Sorrow",
+    "Fcl_EYE_Spread",
+    "Fcl_MTH_Angry",
+    "Fcl_MTH_Fun"
+  ],
+  "想到": [
+    "Fcl_MTH_U"
+  ],
+  "思念": [
+    "Fcl_MTH_U"
+  ],
+  "等_A": [
+    "Fcl_MTH_Fun"
+  ],
+  "等": [
+    "Fcl_MTH_Fun"
+  ],
+  "等待": [
+    "Fcl_MTH_Fun"
+  ],
+  "要_N": [
+    "Fcl_MTH_Fun"
+  ],
+  "要": [
+    "Fcl_MTH_Fun"
+  ],
+  "需要_N": [
+    "Fcl_MTH_Fun"
+  ],
+  "需要": [
+    "Fcl_MTH_Fun"
+  ],
+  "旅行": [
+    "Fcl_MTH_U"
+  ],
+  "旅遊": [
+    "Fcl_MTH_U"
+  ],
+  "玩": [
+    "Fcl_MTH_Fun"
+  ],
+  "遊戲": [
+    "Fcl_MTH_Fun"
+  ],
+  "對不起": [
+    "Fcl_ALL_Sorrow"
+  ],
+  "都是我不好_A": [
+    "Fcl_ALL_Sorrow"
+  ],
+  "都是我不好": [
+    "Fcl_ALL_Sorrow"
+  ],
+  "不是我_A": [
+    "Fcl_MTH_Angry"
+  ],
+  "不是我": [
+    "Fcl_MTH_Angry"
+  ],
+  "不認識_A": [
+    "Fcl_MTH_Angry"
+  ],
+  "不認識": [
+    "Fcl_MTH_Angry"
+  ],
+  "陌生": [
+    "Fcl_MTH_Angry"
+  ],
+  "會_N": [
+    "Fcl_MTH_U"
+  ],
+  "會": [
+    "Fcl_MTH_U"
+  ],
+  "不行": [
+    "Fcl_MTH_Angry"
+  ],
+  "不能": [
+    "Fcl_MTH_Angry"
+  ],
+  "不肯": [
+    "Fcl_MTH_Angry"
+  ],
+  "什麼_A": [
+    "Fcl_BRW_Angry",
+    "Fcl_BRW_Fun",
+    "Fcl_MTH_Sorrow"
+  ],
+  "什麼": [
+    "Fcl_BRW_Angry",
+    "Fcl_BRW_Fun",
+    "Fcl_MTH_Sorrow"
+  ],
+  "哪一個": [
+    "Fcl_BRW_Angry",
+    "Fcl_BRW_Fun",
+    "Fcl_MTH_Sorrow"
+  ],
+  "是": [
+    "Fcl_MTH_Fun"
+  ],
+  "不客氣": [
+    "Fcl_MTH_Fun"
+  ]
+}
