@@ -1,0 +1,7 @@
+{
+  "input_dim": 218,
+  "sequence_length": 30,
+  "class_count": 149,
+  "tensor_layout": "face24-left63-right63-left_angles15-right_angles15-pose30-elbows2-motion6-v1",
+  "label_map_sha256": "883d5d1ccad003fb9c1b998d44427eda267bec29c5add1721861bfc4cfcec70a"
+}
